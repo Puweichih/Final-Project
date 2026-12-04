@@ -53,3 +53,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .record-spend{font-size:12px}
   .table-head{padding:18px 20px}
 }
+
+.modal-backdrop{animation:modal-backdrop-in .2s ease-out both;backdrop-filter:blur(3px)}
+.modal{transform-origin:center;animation:modal-pop-in .28s cubic-bezier(.2,.8,.25,1.08) both}
+@keyframes modal-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes modal-pop-in{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.suggestion,.suggestion-empty{animation:popup-item-in .18s ease-out both}
+@keyframes popup-item-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.modal-actions .delete-action-btn{height:40px;min-height:40px;padding:0 13px;border:1px solid #f0cdd1;border-radius:8px;background:#fff4f5;color:#b65060!important;display:inline-flex;align-items:center;gap:7px;font-weight:700;transition:background .18s,border-color .18s,color .18s,transform .18s}
+.modal-actions .delete-action-btn::before{content:"🗑";font-size:13px}
+.modal-actions .delete-action-btn:hover{background:#ffe8eb;border-color:#e9aeb6;color:#9c3344!important;transform:translateY(-1px)}
+.modal-actions .delete-action-btn:active{transform:translateY(0)}
+.record-actions .icon-btn.danger-text{color:#b65060!important;border:1px solid transparent;transition:background .18s,border-color .18s,color .18s}
+.record-actions .icon-btn.danger-text:hover{background:#fff0f2;border-color:#f0cdd1;color:#9c3344!important}
+@media(prefers-reduced-motion:reduce){.modal-backdrop,.modal,.suggestion,.suggestion-empty{animation:none!important}}
