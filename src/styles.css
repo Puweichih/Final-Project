@@ -16,3 +16,40 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .tip-card{color:#36566d}.tip-doodle{color:#c8e5f6}.brand-mark{background-color:#2586c5}.current-origin .pin,.stats-icon,.empty-icon{color:#468cbb}.result-panel,.search-panel,.quick-stats,.mini-note,.setting-card,.table-card,.restaurant-card,.filters-summary{border-color:#e5eff6}.mini-note{background:#edf7fd}.mini-note b{color:#365a72}.location-field:focus-within,.money-input:focus-within{border-color:#79b9dd}.switch-card input:checked+i{background:#64a9d2}.winner-emoji,.empty-illustration{background-color:#e7f4fc}.winner-meta .meta-badge,.card-meta .meta-badge{background:#e9f5fc;color:#397da6}.setting-icon{background:#e7f4fc;color:#438bb6}.login-art{background:#247fb3}.art-top .brand-mark{background:#dff2fc;color:#246487}.art-copy .eyebrow,.orbit-label{color:#c6e8fa}.art-copy h1 em{color:#d3efff}.art-copy p{color:#d2e9f5}.food-orbit{border-color:#c6e5f355}.food-orbit:before,.food-orbit:after{border-color:#c6e5f344}.orbit-star{color:#d9f2ff}.orbit-dot{background:#dd9d6f}.login-side .eyebrow.green{color:#4389b1}
 @media(max-width:760px){.sidebar{position:static;height:auto;overflow:visible}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
+@media(min-width:761px) and (max-width:900px){
+  .topbar{padding:0 24px}
+  .layout{grid-template-columns:184px minmax(0,1fr)}
+  .sidebar{padding:28px 14px 18px 18px}
+  .nav-item{height:50px;padding:0 10px;gap:10px;font-size:14px}
+  .tip-card{height:116px;padding:14px}
+  .main{padding:32px clamp(22px,3vw,30px) 56px}
+  .page-heading h1{font-size:clamp(25px,3.3vw,30px)}
+  .home-grid{grid-template-columns:minmax(0,1fr);gap:18px}
+  .search-panel{padding:24px 24px 22px}
+  .panel-heading h2{font-size:18px}
+  .field-label,.location-toggle button,.location-field input,.money-input input,.field-group select,.setting-field select{font-size:13px}
+  .field-hint,.field-error,.secure-note,.current-origin{font-size:11px}
+  .radius-chip{height:34px;padding:0 11px;font-size:12px}
+  .custom-radius{height:36px;font-size:12px}
+  .custom-radius input{height:31px;width:70px;font-size:12px}
+  .switch-card{height:62px;padding:0 13px}
+  .switch-card b{font-size:12px}
+  .switch-card small{font-size:10px}
+  .draw-btn,.primary-btn{min-height:48px;font-size:14px}
+  .primary-btn.compact,.outline-btn{min-height:44px}
+  .right-rail{gap:16px}
+  .result-panel{min-height:390px}
+  .result-empty{min-height:340px}
+  .restaurant-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .restaurant-card{padding:16px}
+  .restaurant-card h3{font-size:15px}
+  .card-address{font-size:11px}
+  .card-meta .meta-badge{font-size:9px}
+  .settings-grid{grid-template-columns:1fr}
+  .logout-row{grid-column:1/-1}
+  .record-row{grid-template-columns:80px minmax(0,1fr) 90px 72px;gap:10px;padding:15px 18px}
+  .record-date b,.record-food b{font-size:13px}
+  .record-spend{font-size:12px}
+  .table-head{padding:18px 20px}
+}
