@@ -1,24 +1,20 @@
-import { DEMO_USER, DEMO_CENTER, PLACES, ORIGINS } from './data.js';
+﻿import { DEMO_USER, DEMO_CENTER, PLACES, ORIGINS } from './data.js';
 
 const STORE = 'shiguang-demo-v1';
 const wait = (ms=350) => new Promise(resolve => setTimeout(resolve, ms));
 const clone = value => JSON.parse(JSON.stringify(value));
 
 function freshState(){
-  const now = new Date().toISOString();
   return {
     user: null,
     preferences: { radiusKm:2, budgetMaxTwd:null, minRating:null, openNowOnly:false, savedManualOrigin:null },
-    restaurants: [
-      { id:'m-1', source:'manual', name:'阿婆麵店', address:'桃園市中壢區中央路 168 號', latitude:24.9664, longitude:121.1961, estimatedSpendTwd:95, rating:null, openNow:null, createdAt:now, updatedAt:now },
-      { id:'m-2', source:'manual', name:'午餐研究所', address:'桃園市中壢區中大路 300 號', latitude:24.9692, longitude:121.1938, estimatedSpendTwd:160, rating:null, openNow:null, createdAt:now, updatedAt:now }
-    ],
+    restaurants: [],
     records: [],
     simulation: { placesFailure:false, writeFailure:false }
   };
 }
 
-function load(){ try { return { ...freshState(), ...JSON.parse(localStorage.getItem(STORE) || '{}') }; } catch { return freshState(); } }
+function load(){ try { const loaded={ ...freshState(), ...JSON.parse(localStorage.getItem(STORE) || '{}') }; loaded.restaurants=(loaded.restaurants||[]).filter(r=>!['m-1','m-2'].includes(r.id)); return loaded; } catch { return freshState(); } }
 let state = load();
 function persist(){ localStorage.setItem(STORE, JSON.stringify(state)); }
 
