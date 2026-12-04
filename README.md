@@ -1,4 +1,6 @@
-# 食光｜餐廳挑選前端
+# 🍜 Jia Sa｜餐廳挑選前端
+
+**線上網站：** [https://puweichih.github.io/Final-Project/](https://puweichih.github.io/Final-Project/)
 
 以 HTML、CSS、JavaScript ES Modules 製作的響應式餐廳挑選 Web App。此階段採模擬登入、地圖資料與本機資料服務，不會呼叫 Firebase、Google Places 或外部 AI API。
 
