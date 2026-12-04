@@ -1,4 +1,4 @@
-﻿import { DEMO_USER, DEMO_CENTER, PLACES, ORIGINS } from './data.js';
+﻿import { DEMO_USER, PLACES, ORIGINS } from './data.js';
 
 const STORE = 'shiguang-demo-v1';
 const wait = (ms=350) => new Promise(resolve => setTimeout(resolve, ms));
@@ -14,7 +14,7 @@ function freshState(){
   };
 }
 
-function load(){ try { const loaded={ ...freshState(), ...JSON.parse(localStorage.getItem(STORE) || '{}') }; loaded.restaurants=(loaded.restaurants||[]).filter(r=>!['m-1','m-2'].includes(r.id)); return loaded; } catch { return freshState(); } }
+function load(){ try { const loaded={ ...freshState(), ...JSON.parse(localStorage.getItem(STORE) || '{}') }; const seen=new Set(); const original=loaded.restaurants||[]; loaded.restaurants=original.filter(r=>{if(['m-1','m-2'].includes(r.id))return false;const name=String(r.name||'').trim().toLocaleLowerCase();const place=String(r.address||`${r.latitude??''},${r.longitude??''}`).trim().toLocaleLowerCase();const key=`${name}|${place}`;if(seen.has(key))return false;seen.add(key);return true}); return loaded; } catch { return freshState(); } }
 let state = load();
 function persist(){ localStorage.setItem(STORE, JSON.stringify(state)); }
 
