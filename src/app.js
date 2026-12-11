@@ -135,7 +135,7 @@ function resultView() {
     return `<div class="result-empty"><span class="empty-icon">✳</span><span class="eyebrow">ROUND COMPLETE</span><h3>${esc(state.notice)}</h3><p>這一輪的候選餐廳都看過了。</p><button class="text-btn" data-action="restart">重新開始一輪 →</button></div>`;
   }
   if (state.hasSearched) {
-    return `<div class="result-empty"><span class="empty-icon">⌕</span><span class="eyebrow">NO MATCHES</span><h3>目前沒有符合條件的餐廳</h3><p>可能是尚未新增餐廳、時段不符，或最近用餐後仍在冷卻期間。</p><button class="text-btn" data-page="restaurants">新增或調整餐廳 →</button></div>`;
+    return `<div class="result-empty"><span class="empty-icon">⌕</span><span class="eyebrow">NO MATCHES</span><h3>目前沒有符合條件的餐廳</h3><p>可能是尚未新增餐廳、時段不符、超出預算，或最近抽選／用餐後仍在冷卻期間。</p><button class="text-btn" data-page="restaurants">新增或調整餐廳 →</button></div>`;
   }
   return `<div class="result-empty"><div class="empty-illustration"><span>✳</span><b>?</b><i>✦</i></div><span class="eyebrow">YOUR NEXT GOOD THING</span><h3>好選擇，正在路上</h3><p>選擇用餐時段，再讓 Jia Sa<br/>從你的餐廳清單中抽一間。</p><div class="empty-hint"><span>↖</span>設定完成後，點擊開始抽選</div></div>`;
 }
@@ -373,11 +373,19 @@ function isInCooldown(restaurant) {
   return lastTrigger > 0 && Date.now() - lastTrigger < days * 24 * 60 * 60 * 1000;
 }
 
+function isWithinBudget(restaurant, budget) {
+  if (budget == null || restaurant.estimatedSpendTwd == null || restaurant.estimatedSpendTwd === '') return true;
+  const budgetAmount = Number(budget);
+  const estimatedAmount = Number(restaurant.estimatedSpendTwd);
+  if (!Number.isFinite(budgetAmount) || !Number.isFinite(estimatedAmount)) return true;
+  return estimatedAmount <= budgetAmount;
+}
+
 function availableRestaurants() {
   const budget = state.preferences.budgetMaxTwd;
   return state.restaurants.filter(restaurant => {
     if (!restaurantMealTimes(restaurant).includes(state.activeMealTime)) return false;
-    if (budget != null && restaurant.estimatedSpendTwd != null && Number(restaurant.estimatedSpendTwd) > Number(budget)) return false;
+    if (!isWithinBudget(restaurant, budget)) return false;
     return !isInCooldown(restaurant);
   });
 }
@@ -441,7 +449,25 @@ async function draw(reroll = false) {
 
 function saveSearchInputs() {
   const budget = document.querySelector('#budget');
-  if (budget) state.preferences.budgetMaxTwd = budget.value === '' ? null : Number(budget.value);
+  if (!budget) return;
+  const nextBudget = budget.value === '' ? null : Number(budget.value);
+  const currentBudget = state.preferences.budgetMaxTwd == null ? null : Number(state.preferences.budgetMaxTwd);
+  if (nextBudget === currentBudget) {
+    state.preferences.budgetMaxTwd = nextBudget;
+    return;
+  }
+  state.preferences.budgetMaxTwd = nextBudget;
+  clearDrawState();
+  const panel = document.querySelector('.result-panel');
+  if (panel) panel.innerHTML = resultView();
+}
+
+function clearDrawState() {
+  state.candidates = [];
+  state.shownIds = [];
+  state.result = null;
+  state.hasSearched = false;
+  state.notice = '';
 }
 
 function saveSettings() {
@@ -460,9 +486,15 @@ function saveSettings() {
     }
     cooldownDays[level.value] = value;
   }
+  const budgetMaxTwd = budget === '' ? null : Number(budget);
+  const currentBudget = state.preferences.budgetMaxTwd == null ? null : Number(state.preferences.budgetMaxTwd);
+  const cooldownChanged = FAVORITE_LEVELS.some(level =>
+    Number(state.preferences.cooldownDays?.[level.value] ?? DEFAULT_COOLDOWN_DAYS[level.value]) !== cooldownDays[level.value]
+  );
+  if (budgetMaxTwd !== currentBudget || cooldownChanged) clearDrawState();
   state.preferences = {
     ...state.preferences,
-    budgetMaxTwd: budget === '' ? null : Number(budget),
+    budgetMaxTwd,
     cooldownDays,
   };
   sync(() => dataService.savePreferences(state.preferences)).then(() => {
