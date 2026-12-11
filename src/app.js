@@ -173,7 +173,7 @@ function candidatesPage() {
 
 function restaurantCard(restaurant, index, showDelete = false) {
   const mapLink = googleMapsUrl(restaurant);
-  return `<article class="restaurant-card"><div class="restaurant-card-top"><span class="card-index">${String(index + 1).padStart(2, '0')}</span><span class="source-pill">我的餐廳</span><button class="icon-btn" data-action="edit-restaurant" data-id="${esc(restaurant.id)}" aria-label="編輯餐廳">✎</button>${showDelete ? `<button class="icon-btn delete-card-btn" data-action="delete-restaurant" data-id="${esc(restaurant.id)}" aria-label="刪除餐廳"></button>` : ''}</div><h3>${esc(restaurant.name)}</h3><p class="card-address">${esc(restaurant.address || '尚未填寫地址')}</p><div class="card-meta">${favoriteBadge(restaurant)}${priceBadge(restaurant)}</div><div class="card-meal-times">${mealTimeBadges(restaurant.mealTimes)}</div><div class="card-bottom"><span>${favoriteLevel(restaurant) === 1 ? '用餐紀錄後' : '抽中後'}冷卻 ${getCooldownDays(restaurant)} 天　·　${restaurant.googleMapsUrl ? '已附地圖連結' : '未附地圖連結'}</span><a href="${esc(mapLink)}" target="_blank" rel="noopener noreferrer" aria-label="在 Google 地圖查看">↗</a></div></article>`;
+  return `<article class="restaurant-card"><div class="restaurant-card-top"><span class="card-index">${String(index + 1).padStart(2, '0')}</span><span class="source-pill">我的餐廳</span><button class="icon-btn" data-action="edit-restaurant" data-id="${esc(restaurant.id)}" aria-label="編輯餐廳">✎</button>${showDelete ? `<button class="icon-btn delete-card-btn" data-action="delete-restaurant" data-id="${esc(restaurant.id)}" aria-label="刪除餐廳"></button>` : ''}</div><h3>${esc(restaurant.name)}</h3><p class="card-address">${esc(restaurant.address || '尚未填寫地址')}</p><div class="card-meta">${favoriteBadge(restaurant)}${priceBadge(restaurant)}</div><div class="card-meal-times">${mealTimeBadges(restaurant.mealTimes)}</div><div class="card-bottom"><span>用餐紀錄後冷卻 ${getCooldownDays(restaurant)} 天　·　${restaurant.googleMapsUrl ? '已附地圖連結' : '未附地圖連結'}</span><a href="${esc(mapLink)}" target="_blank" rel="noopener noreferrer" aria-label="在 Google 地圖查看">↗</a></div></article>`;
 }
 
 function restaurantsPage() {
@@ -244,7 +244,7 @@ function historyPage() {
 
 function settingsPage() {
   const days = state.preferences.cooldownDays || DEFAULT_COOLDOWN_DAYS;
-  return `${pageHeading('個人資料', '設定', '調整預算與不同喜好等級的冷卻時間。')}<div class="settings-grid"><section class="setting-card"><div class="setting-icon">♙</div><div><p class="eyebrow green">ACCOUNT</p><h2>登入帳號</h2><p class="setting-copy">${esc(state.user?.displayName)}<br/>${esc(state.user?.email)}</p><span class="demo-status">已使用 Google 帳號登入</span></div></section><section class="setting-card"><div class="setting-icon">✳</div><div class="setting-content"><p class="eyebrow green">DRAW PREFERENCES</p><h2>抽選偏好</h2><label class="setting-field">每人預算上限 <span>NT$ <input id="setting-budget" type="number" min="0" step="1" value="${state.preferences.budgetMaxTwd ?? ''}" placeholder="不限"></span></label><p class="setting-copy cooldown-intro">第 1 級從用餐紀錄起算；第 2、3 級從抽中該店起算。冷卻天數可設為 0 至 7 天。</p>${FAVORITE_LEVELS.map(level => `<label class="setting-field cooldown-setting"><span><b>第 ${level.value} 級</b><small>${level.label}</small></span><span><input id="cooldown-${level.value}" type="number" min="0" max="7" step="1" value="${Number(days[level.value] ?? DEFAULT_COOLDOWN_DAYS[level.value])}"> 天</span></label>`).join('')}<button class="primary-btn compact" data-action="save-settings">儲存設定</button></div></section><section class="setting-card"><div class="setting-icon">↻</div><div><p class="eyebrow green">DATA SYNC</p><h2>資料同步</h2><p class="setting-copy">Firestore 雲端同步：<b>${state.sync}</b><br/>個人餐廳、用餐紀錄和偏好會依帳號同步。</p></div></section><section class="setting-card"><div class="setting-icon">⌖</div><div><p class="eyebrow green">LOCATION & PRIVACY</p><h2>資料說明</h2><p class="setting-copy">Jia Sa 不會讀取目前位置，也不會自動搜尋餐廳。你新增的餐廳、用餐紀錄和偏好會依帳號保存在 Firestore；Google 地圖按鈕只會開啟地圖頁面。</p></div></section><div class="logout-row"><div><b>登出 Jia Sa</b><small>登出後會清除畫面中的個人資料。</small></div><button class="outline-btn" data-action="logout">登出帳號 →</button></div></div>`;
+  return `${pageHeading('個人資料', '設定', '調整預算與不同喜好等級的冷卻時間。')}<div class="settings-grid"><section class="setting-card"><div class="setting-icon">♙</div><div><p class="eyebrow green">ACCOUNT</p><h2>登入帳號</h2><p class="setting-copy">${esc(state.user?.displayName)}<br/>${esc(state.user?.email)}</p><span class="demo-status">已使用 Google 帳號登入</span></div></section><section class="setting-card"><div class="setting-icon">✳</div><div class="setting-content"><p class="eyebrow green">DRAW PREFERENCES</p><h2>抽選偏好</h2><label class="setting-field">每人預算上限 <span>NT$ <input id="setting-budget" type="number" min="0" step="1" value="${state.preferences.budgetMaxTwd ?? ''}" placeholder="不限"></span></label><p class="setting-copy cooldown-intro">各級皆從用餐紀錄起算；冷卻天數可設為 0 至 7 天。</p>${FAVORITE_LEVELS.map(level => `<label class="setting-field cooldown-setting"><span><b>第 ${level.value} 級</b><small>${level.label}</small></span><span><input id="cooldown-${level.value}" type="number" min="0" max="7" step="1" value="${Number(days[level.value] ?? DEFAULT_COOLDOWN_DAYS[level.value])}"> 天</span></label>`).join('')}<button class="primary-btn compact" data-action="save-settings">儲存設定</button></div></section><section class="setting-card"><div class="setting-icon">↻</div><div><p class="eyebrow green">DATA SYNC</p><h2>資料同步</h2><p class="setting-copy">Firestore 雲端同步：<b>${state.sync}</b><br/>個人餐廳、用餐紀錄和偏好會依帳號同步。</p></div></section><section class="setting-card"><div class="setting-icon">⌖</div><div><p class="eyebrow green">LOCATION & PRIVACY</p><h2>資料說明</h2><p class="setting-copy">Jia Sa 不會讀取目前位置，也不會自動搜尋餐廳。你新增的餐廳、用餐紀錄和偏好會依帳號保存在 Firestore；Google 地圖按鈕只會開啟地圖頁面。</p></div></section><div class="logout-row"><div><b>登出 Jia Sa</b><small>登出後會清除畫面中的個人資料。</small></div><button class="outline-btn" data-action="logout">登出帳號 →</button></div></div>`;
 }
 
 function modal() {
@@ -367,10 +367,8 @@ function lastMealTimestamp(restaurant) {
 function isInCooldown(restaurant) {
   const days = getCooldownDays(restaurant);
   if (!days) return false;
-  const lastTrigger = favoriteLevel(restaurant) === 1
-    ? lastMealTimestamp(restaurant)
-    : (new Date(restaurant.lastPickedAt || 0).getTime() || 0);
-  return lastTrigger > 0 && Date.now() - lastTrigger < days * 24 * 60 * 60 * 1000;
+  const lastMeal = lastMealTimestamp(restaurant);
+  return lastMeal > 0 && Date.now() - lastMeal < days * 24 * 60 * 60 * 1000;
 }
 
 function isWithinBudget(restaurant, budget) {
@@ -426,18 +424,6 @@ async function draw(reroll = false) {
   state.loading = false;
   state.hasSearched = true;
   render();
-  if (state.result && favoriteLevel(state.result) > 1) {
-    const picked = state.result;
-    const lastPickedAt = new Date().toISOString();
-    try {
-      const saved = await sync(() => dataService.saveRestaurant({ ...picked, lastPickedAt }));
-      state.restaurants = state.restaurants.map(restaurant => restaurant.id === saved.id ? saved : restaurant);
-      state.candidates = state.candidates.map(restaurant => restaurant.id === saved.id ? saved : restaurant);
-      state.result = saved;
-    } catch {
-      // Keep the selected restaurant visible if its cooldown timestamp cannot be synced.
-    }
-  }
   try {
     await sync(() => dataService.savePreferences(state.preferences));
   } catch {
@@ -568,7 +554,6 @@ async function saveRestaurantForm() {
       favoriteLevel: level,
       mealTimes,
       estimatedSpendTwd: spend,
-      lastPickedAt: state.restaurants.find(restaurant => restaurant.id === editId)?.lastPickedAt,
     }));
     await loadData();
     await animateModalOut();
