@@ -19,10 +19,11 @@ npx serve .
 - Firebase Google 登入與登出；未登入時只顯示登入畫面。
 - 指定模擬地點或請求瀏覽器定位權限；定位失敗可改用手動地點搜尋。
 - 半徑快捷值與自訂距離、TWD 預算、最低星級、營業狀態篩選。
-- 依直線距離篩選有座標的個人餐廳；Google Places 尚未啟用，因此不會以示範餐廳冒充附近真實餐廳。
+- 依直線距離篩選 OpenStreetMap 社群餐廳與有座標的個人餐廳；社群資料可能不完整，評分、價格與營業時間若未提供會標示未知。
 - 平等機率抽選、候選清單、同一輪避免重複結果、Google 地圖連結。
 - 個人餐廳新增、編輯、刪除；用餐紀錄新增、編輯、刪除；同一週內已記錄的餐廳會暫時退出抽選池（以臺北時區週日開始計算）。
 - 用餐紀錄可選擇已新增餐廳或過往紀錄，也可自由輸入其他餐廳名稱；建議照 Google 地圖名稱輸入，讓本週抽選排除能比對成功。Google Maps 搜尋會開啟地圖，確認地址後可手動新增餐廳。
+- 餐廳搜尋使用 OpenStreetMap Overpass；查詢會傳送搜尋中心座標，資料可能不完整。網站不會把定位座標寫入 Firestore。畫面會標示 OpenStreetMap 貢獻者。
 - 偏好設定。
 - 個人餐廳、用餐紀錄與偏好以 Firebase UID 分開保存在 Cloud Firestore，登入後可跨裝置同步。首次使用時會把目前瀏覽器中該帳號的既有資料遷移到 Firestore。
 
@@ -40,7 +41,7 @@ npx serve .
 - `src/app.js`：畫面呈現、表單驗證及操作流程。
 - `src/services.js`：Firebase Authentication、Cloud Firestore 資料存取與地點服務。
 - `src/firebase.js`：Firebase Web SDK 初始化。
-- `src/data.js`：餐廳資料與手動搜尋地點範例。
+- `src/data.js`：手動搜尋地點範例。
 - `src/styles.css`：介面樣式與 RWD。
 - `.github/workflows/pages.yml`：GitHub Pages 部署工作流程。
 

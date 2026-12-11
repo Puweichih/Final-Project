@@ -1,4 +1,4 @@
-import { PLACES, ORIGINS } from './data.js';
+import { ORIGINS } from './data.js';
 import {
   GoogleAuthProvider,
   onAuthStateChanged,
@@ -302,9 +302,105 @@ export const dataService = {
   },
 };
 
+const overpassEndpoints = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+];
+const openStreetMapSearchCache = new Map();
+
+function addressFromOpenStreetMap(tags) {
+  const full = tags['addr:full'] || tags['addr:place'];
+  if (full) return String(full).trim();
+  return [
+    tags['addr:city'] || tags['addr:county'] || tags['addr:province'],
+    tags['addr:district'] || tags['addr:city_district'] || tags['addr:suburb'] || tags['addr:village'],
+    tags['addr:street'],
+    tags['addr:housenumber'],
+  ].filter(Boolean).join('');
+}
+
+function mapOpenStreetMapElement(element) {
+  const tags = element.tags || {};
+  const point = element.center || element;
+  const latitude = Number(point.lat), longitude = Number(point.lon);
+  const name = String(tags.name || '').trim();
+  if (!name || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  return {
+    id: `osm-${element.type}-${element.id}`,
+    name,
+    address: addressFromOpenStreetMap(tags),
+    latitude,
+    longitude,
+    rating: null,
+    estimatedSpendTwd: null,
+    openNow: null,
+    source: 'osm',
+  };
+}
+
+async function fetchOpenStreetMapRestaurants(origin, radiusKm) {
+  const latitude = Number(origin?.lat), longitude = Number(origin?.lng);
+  if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
+    throw new Error('搜尋位置無效，請重新選擇地點或允許瀏覽器定位。');
+  }
+  const radiusMeters = Math.max(100, Math.min(50000, Math.round(Number(radiusKm) * 1000)));
+  const query = `[out:json][timeout:18];nwr(around:${radiusMeters},${latitude},${longitude})["amenity"~"^(restaurant|fast_food|cafe|food_court|ice_cream|pub|bar)$"]["name"];out center tags qt;`;
+  const key = `${latitude.toFixed(5)},${longitude.toFixed(5)},${radiusMeters}`;
+  const cached = openStreetMapSearchCache.get(key);
+  if (cached?.results && cached.expiresAt > Date.now()) return clone(cached.results);
+  if (cached?.promise) return clone(await cached.promise);
+
+  const request = (async () => {
+    for (const endpoint of overpassEndpoints) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', Accept: 'application/json' },
+          body: new URLSearchParams({ data: query }),
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const contentType = response.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) throw new Error('Unexpected Overpass response');
+        const data = await response.json();
+        if (data.remark && (!Array.isArray(data.elements) || data.elements.length === 0)) throw new Error('Overpass query failed');
+        const results = (data.elements || [])
+          .map(mapOpenStreetMapElement)
+          .filter(Boolean)
+          .filter(place => distanceKm(origin, place) <= radiusMeters / 1000)
+          .sort((a, b) => distanceKm(origin, a) - distanceKm(origin, b))
+          .slice(0, 200);
+        return results;
+      } catch {
+        // Public Overpass instances can time out or rate limit; try the next one.
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+    throw new Error('OpenStreetMap 搜尋服務暫時無法使用，請稍後重試。');
+  })();
+
+  openStreetMapSearchCache.set(key, { promise: request });
+  try {
+    const results = await request;
+    openStreetMapSearchCache.set(key, { results, expiresAt: Date.now() + 5 * 60 * 1000 });
+    while (openStreetMapSearchCache.size > 20) openStreetMapSearchCache.delete(openStreetMapSearchCache.keys().next().value);
+    return clone(results);
+  } catch (error) {
+    openStreetMapSearchCache.delete(key);
+    throw error;
+  }
+}
+
 export const placesService = {
   async search(origin, radiusKm) {
-    return clone(PLACES.filter(place => distanceKm(origin, place) <= radiusKm + 0.15));
+    return fetchOpenStreetMapRestaurants(origin, radiusKm);
+  },
+  clearCache() {
+    openStreetMapSearchCache.clear();
   },
   searchOrigin(query) {
     const normalized = query.trim().toLowerCase();

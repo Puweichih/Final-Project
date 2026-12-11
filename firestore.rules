@@ -2,7 +2,7 @@ rules_version = '2';
 
 // Assumed data model:
 // users/{uid}: uid, preferences, migrationComplete, createdAt, updatedAt.
-// users/{uid}/restaurants/{restaurantId}: uid, id, name, source, optional
+// users/{uid}/restaurants/{restaurantId}: uid, id, name, source (manual/google/osm), optional
 // address/placeId/coordinates/rating/price/open state, createdAt, updatedAt.
 // users/{uid}/records/{recordId}: uid, id, restaurantId, placeId,
 // restaurantSnapshot, eatenAt (ISO string), actualSpendTwd, createdAt, updatedAt.
@@ -108,7 +108,7 @@ service cloud.firestore {
         data.id == restaurantId &&
         isStringWithin(data, 'id', 1, 150) &&
         isStringWithin(data, 'name', 1, 80) &&
-        data.source in ['manual', 'google'] &&
+        data.source in ['manual', 'google', 'osm'] &&
         isOptionalStringWithin(data, 'placeId', 200) &&
         isOptionalStringWithin(data, 'address', 300) &&
         isOptionalNumberWithin(data, 'latitude', -90, 90) &&
