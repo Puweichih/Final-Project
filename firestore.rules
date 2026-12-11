@@ -170,7 +170,9 @@ service cloud.firestore {
       allow delete: if false;
 
       match /restaurants/{restaurantId} {
-        allow get: if isOwner(userId) && userDocumentExists(userId) && isDocOwner();
+        // The app reads the document first to distinguish create from update;
+        // an owner may therefore get their own path even when the document is absent.
+        allow get: if isOwner(userId) && userDocumentExists(userId);
         // Collection queries are already scoped by the users/{userId} path.
         // Requiring a document-field predicate here would reject the app's
         // unfiltered list query even though it cannot cross into another UID.
@@ -190,7 +192,7 @@ service cloud.firestore {
       }
 
       match /records/{recordId} {
-        allow get: if isOwner(userId) && userDocumentExists(userId) && isDocOwner();
+        allow get: if isOwner(userId) && userDocumentExists(userId);
         allow list: if isOwner(userId) && userDocumentExists(userId);
         allow create: if isOwner(userId) &&
           userDocumentExists(userId) &&

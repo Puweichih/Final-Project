@@ -24,13 +24,13 @@ const freshState = () => ({
   preferences: { radiusKm: 2, budgetMaxTwd: null, minRating: null, openNowOnly: false, savedManualOrigin: null },
   restaurants: [],
   records: [],
-  simulation: { placesFailure: false, writeFailure: false },
 });
 
 function load(userId) {
   try {
     const loaded = { ...freshState(), ...JSON.parse(localStorage.getItem(STORE_PREFIX + userId) || '{}') };
     loaded.preferences = { ...freshState().preferences, ...(loaded.preferences || {}) };
+    delete loaded.simulation;
     const seen = new Set();
     loaded.restaurants = (loaded.restaurants || []).filter(restaurant => {
       if (['m-1', 'm-2'].includes(restaurant.id)) return false;
@@ -89,10 +89,6 @@ function requireUser() {
   if (!user) throw new Error('請先登入後再使用個人資料。');
   useUser(user);
   return user;
-}
-
-function ensureWritesAllowed(message) {
-  if (state.simulation.writeFailure) throw new Error(message);
 }
 
 function userRef(user) {
@@ -237,7 +233,6 @@ export const dataService = {
   },
   async savePreferences(preferences) {
     const user = requireUser();
-    ensureWritesAllowed('模擬本機儲存失敗：請檢查網路後重試。');
     await ensureInitialized(user);
     state.preferences = { ...state.preferences, ...preferences };
     await setDoc(userRef(user), {
@@ -250,7 +245,6 @@ export const dataService = {
   },
   async saveRestaurant(restaurant) {
     const user = requireUser();
-    ensureWritesAllowed('模擬本機儲存失敗：店家尚未儲存。');
     await ensureInitialized(user);
     const now = new Date().toISOString();
     const item = {
@@ -276,7 +270,6 @@ export const dataService = {
   },
   async deleteRestaurant(id) {
     const user = requireUser();
-    ensureWritesAllowed('模擬本機儲存失敗：店家尚未刪除。');
     await ensureInitialized(user);
     await deleteDoc(restaurantRef(user, String(id)));
     state.restaurants = state.restaurants.filter(item => item.id !== id);
@@ -284,7 +277,6 @@ export const dataService = {
   },
   async saveRecord(record) {
     const user = requireUser();
-    ensureWritesAllowed('模擬本機儲存失敗：用餐紀錄尚未儲存。');
     await ensureInitialized(user);
     const now = new Date().toISOString();
     const item = { ...record, id: record.id || ('r-' + crypto.randomUUID()), createdAt: record.createdAt || now, updatedAt: now };
@@ -304,15 +296,9 @@ export const dataService = {
   },
   async deleteRecord(id) {
     const user = requireUser();
-    ensureWritesAllowed('模擬本機儲存失敗：用餐紀錄尚未刪除。');
     await ensureInitialized(user);
     await deleteDoc(recordRef(user, String(id)));
     state.records = state.records.filter(item => item.id !== id);
-    persist();
-  },
-  setSimulation(key, value) {
-    requireUser();
-    state.simulation[key] = value;
     persist();
   },
 };
@@ -320,7 +306,6 @@ export const dataService = {
 export const placesService = {
   async search(origin, radiusKm) {
     await wait(600);
-    if (state.simulation.placesFailure) throw new Error('地點服務暫時無法使用，請稍後重試。你仍可管理個人手動店家。');
     return clone(PLACES.filter(place => distanceKm(origin, place) <= radiusKm + 0.15));
   },
   searchOrigin(query) {
@@ -345,8 +330,4 @@ export function distanceKm(origin, place) {
   const distance = Math.sin(deltaLatitude / 2) ** 2
     + Math.cos(radians(origin.lat)) * Math.cos(radians(place.latitude)) * Math.sin(deltaLongitude / 2) ** 2;
   return 6371 * 2 * Math.atan2(Math.sqrt(distance), Math.sqrt(1 - distance));
-}
-
-export function getDemoStatus() {
-  return clone(state.simulation);
 }
