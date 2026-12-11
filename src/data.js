@@ -1,11 +1,13 @@
-// Restaurant search results come from OpenStreetMap Overpass; only origin
-// suggestions below are local examples.
-export const DEMO_USER = { uid: 'demo-user', displayName: '林同學', email: 'lin.student@example.com', photoUrl: '' };
-export const DEMO_CENTER = { lat: 24.9681, lng: 121.1948, label: '國立中央大學' };
+export const DEFAULT_COOLDOWN_DAYS = { 1: 7, 2: 5, 3: 3 };
 
-export const ORIGINS = [
-  { label:'國立中央大學', lat:24.9681, lng:121.1948 },
-  { label:'中壢火車站', lat:24.9538, lng:121.2257 },
-  { label:'桃園市政府', lat:24.9936, lng:121.3010 },
-  { label:'台北車站', lat:25.0478, lng:121.5170 }
+export const FAVORITE_LEVELS = [
+  { value: 1, label: '普通、基本', description: '有用餐紀錄後，預設 7 天內不再抽到。' },
+  { value: 2, label: '還行、可以多去', description: '抽中後，預設 5 天內不再抽到。' },
+  { value: 3, label: '超級喜歡、可以常吃', description: '抽中後，預設 3 天內不再抽到。' },
+];
+
+export const MEAL_TIMES = [
+  { value: 'breakfast', label: '早餐' },
+  { value: 'lunch', label: '午餐' },
+  { value: 'dinner', label: '晚餐' },
 ];

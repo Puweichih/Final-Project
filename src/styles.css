@@ -115,3 +115,55 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .osm-attribution a{color:#4d88ae;text-decoration:underline;text-underline-offset:2px}
 .service-fallback-note{display:block;margin:0 0 8px;color:#a76d58;font-size:9px;line-height:1.5;text-align:center}
 @media(max-width:460px){.record-map-search-control{align-items:stretch;flex-direction:column}.record-map-search-control .outline-btn{width:100%}.quick-stats{gap:8px}.quick-stats .stats-metric{gap:5px}.quick-stats .stats-metric b,.quick-stats .stats-metric small{font-size:12px}}
+
+.meal-time-options{display:flex;gap:8px;margin:0 0 22px}
+.meal-time-chip{height:39px;flex:1;border:1px solid #e4eaee;border-radius:8px;background:#fff;color:#7e8b91;font-size:11px;font-weight:600;transition:.18s}
+.meal-time-chip:hover{border-color:#9fc6db;color:#397da6}
+.meal-time-chip.chosen{border-color:#84b9d5;background:#eaf6fc;color:#2f7ca7;box-shadow:0 2px 7px #2e739015}
+.search-panel>.field-hint{margin:-2px 0 11px}
+.favorite-badge{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:5px 8px;border-radius:6px;background:#edf4f8;color:#547c91;font-size:9px;font-weight:700;line-height:1.4}
+.favorite-badge.level-2{background:#f4f1e9;color:#9b8050}
+.favorite-badge.level-3{background:#f8ece7;color:#b86f55}
+.card-meta{align-items:center;flex-wrap:wrap}
+.meal-time-badge{display:inline-block;margin:0 4px 0 0;padding:4px 7px;border-radius:5px;background:#f1f6f8;color:#708994;font-size:8px;line-height:1.4;white-space:nowrap}
+.card-meal-times{display:flex;flex-wrap:wrap;gap:3px;margin-top:10px}
+.winner-meal-times{margin:-4px 0 12px;text-align:center;color:#84949b;font-size:9px}
+.winner-meal-times .meal-time-badge{margin-left:3px}
+.modal{width:min(560px,100%)}
+.modal form>label,.modal .field-row label{margin:13px 0}
+.map-link-field{margin:15px 0 13px}
+.map-link-field>label{display:block;color:#69776c;font-size:11px;font-weight:600}
+.map-link-field>input{display:block;width:100%;height:40px;margin-top:7px;border:1px solid #e3e8ea;border-radius:7px;padding:0 10px;color:#435148;background:#fff;font-size:11px}
+.map-link-help{display:flex;align-items:center;gap:10px;margin-top:8px}
+.map-link-help small,.record-map-search-field>small{display:block;color:#929d94;font-size:10px;line-height:1.65}
+.google-lookup-btn{height:34px;flex:none;white-space:nowrap}
+.record-map-search-field{display:flex;align-items:center;gap:10px;margin:13px 0}
+.preference-fieldset{min-width:0;margin:17px 0;padding:0;border:0}
+.preference-fieldset legend{padding:0;color:#56635b;font-size:11px;font-weight:700}
+.preference-fieldset>.field-hint{margin:5px 0 9px;line-height:1.6}
+.favorite-level-options{display:grid;gap:7px}
+.favorite-level-option{display:flex;align-items:flex-start;gap:9px;margin:0!important;padding:10px 11px;border:1px solid #e8ecee;border-radius:8px;cursor:pointer}
+.favorite-level-option:has(input:checked){border-color:#9cc4d8;background:#f4fafe}
+.favorite-level-option input{width:15px!important;height:15px!important;flex:none;margin:1px 0 0!important;accent-color:#428bb4}
+.favorite-level-option span,.favorite-level-option b,.favorite-level-option strong,.favorite-level-option small{display:block}
+.favorite-level-option b{font-size:10px;color:#4f6875}
+.favorite-level-option strong{margin-top:2px;font-size:11px;color:#52615e}
+.favorite-level-option small{margin-top:3px;color:#929d94;font-size:9px;font-weight:400;line-height:1.5}
+.meal-checkboxes{display:flex;flex-wrap:wrap;gap:7px}
+.meal-checkbox{display:inline-flex;align-items:center;gap:6px;margin:0!important;padding:8px 10px;border:1px solid #e8ecee;border-radius:7px;background:#fff;color:#67766e;font-size:10px;cursor:pointer}
+.meal-checkbox:has(input:checked){border-color:#9cc4d8;background:#f4fafe;color:#397da6}
+.meal-checkbox input{width:14px!important;height:14px!important;margin:0!important;accent-color:#428bb4}
+.record-field-row{align-items:start}
+.record-field-row label{min-width:0}
+.setting-field span b,.setting-field span small{display:block}
+.setting-field span b{font-size:10px;color:#64766b}
+.setting-field span small{margin-top:3px;color:#9aa49b;font-size:9px}
+.cooldown-intro{margin:4px 0 7px!important}
+.cooldown-setting>span:last-child{white-space:nowrap}
+.cooldown-setting input{width:62px!important;text-align:right}
+.prompt-modal{text-align:center;padding-top:34px}
+.prompt-modal .empty-icon{margin:0 auto 13px}
+.prompt-modal .modal-actions{justify-content:center}
+.record-row{grid-template-columns:90px minmax(0,1fr) 110px 70px}
+.record-food small{line-height:1.5}
+@media(max-width:760px){.meal-time-options{gap:6px}.meal-time-chip{height:38px}.map-link-help,.record-map-search-field{align-items:stretch;flex-direction:column}.google-lookup-btn{width:100%}.record-field-row{grid-template-columns:1fr}.record-row{grid-template-columns:65px minmax(0,1fr) 66px 55px}}

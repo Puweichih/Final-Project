@@ -60,6 +60,14 @@ service cloud.firestore {
     function isOptionalBoolean(data, field) {
       return !(field in data) || data[field] == null || data[field] is bool;
     }
+    function isValidCooldownDays(preferences) {
+      return !('cooldownDays' in preferences) ||
+        (preferences.cooldownDays is map &&
+          preferences.cooldownDays.keys().hasOnly(['1', '2', '3']) &&
+          isOptionalIntegerWithin(preferences.cooldownDays, '1', 0, 365) &&
+          isOptionalIntegerWithin(preferences.cooldownDays, '2', 0, 365) &&
+          isOptionalIntegerWithin(preferences.cooldownDays, '3', 0, 365));
+    }
     function isValidOrigin(origin) {
       return origin is map &&
         hasRequiredFields(origin, ['lat', 'lng', 'label']) &&
@@ -71,7 +79,7 @@ service cloud.firestore {
     function isValidPreferences(preferences) {
       return preferences is map &&
         hasRequiredFields(preferences, ['radiusKm', 'budgetMaxTwd', 'minRating', 'openNowOnly']) &&
-        hasOnlyAllowedFields(preferences, ['radiusKm', 'budgetMaxTwd', 'minRating', 'openNowOnly', 'savedManualOrigin']) &&
+        hasOnlyAllowedFields(preferences, ['radiusKm', 'budgetMaxTwd', 'minRating', 'openNowOnly', 'savedManualOrigin', 'cooldownDays']) &&
         isNumeric(preferences.radiusKm) && preferences.radiusKm >= 0.1 && preferences.radiusKm <= 50 &&
         (preferences.budgetMaxTwd == null ||
           (preferences.budgetMaxTwd is int && preferences.budgetMaxTwd >= 0 && preferences.budgetMaxTwd <= 1000000)) &&
@@ -79,7 +87,8 @@ service cloud.firestore {
           (isNumeric(preferences.minRating) && preferences.minRating >= 0 && preferences.minRating <= 5)) &&
         preferences.openNowOnly is bool &&
         (!('savedManualOrigin' in preferences) || preferences.savedManualOrigin == null ||
-          isValidOrigin(preferences.savedManualOrigin));
+          isValidOrigin(preferences.savedManualOrigin)) &&
+        isValidCooldownDays(preferences);
     }
     function isValidUser(data, userId) {
       return data is map &&
@@ -93,16 +102,24 @@ service cloud.firestore {
         data.updatedAt == request.time;
     }
     function isValidRestaurantLocation(data) {
-      return (('address' in data) && data.address is string && data.address.size() > 0) ||
-        (('latitude' in data) && ('longitude' in data) &&
-          isNumeric(data.latitude) && isNumeric(data.longitude));
+      return isOptionalStringWithin(data, 'address', 300) &&
+        ((!(('latitude' in data) || ('longitude' in data))) ||
+          (('latitude' in data) && ('longitude' in data) &&
+            isNumeric(data.latitude) && data.latitude >= -90 && data.latitude <= 90 &&
+            isNumeric(data.longitude) && data.longitude >= -180 && data.longitude <= 180));
+    }
+    function isValidRestaurantMealTimes(data) {
+      return !('mealTimes' in data) ||
+        (data.mealTimes is list && data.mealTimes.size() >= 1 && data.mealTimes.size() <= 3 &&
+          data.mealTimes.toSet().hasOnly(['breakfast', 'lunch', 'dinner']));
     }
     function isValidRestaurant(data, userId, restaurantId) {
       return data is map &&
         hasRequiredFields(data, ['uid', 'id', 'name', 'source', 'createdAt', 'updatedAt']) &&
         hasOnlyAllowedFields(data, [
           'uid', 'id', 'name', 'source', 'placeId', 'address', 'latitude', 'longitude',
-          'estimatedSpendTwd', 'rating', 'openNow', 'createdAt', 'updatedAt'
+          'estimatedSpendTwd', 'rating', 'openNow', 'googleMapsUrl', 'favoriteLevel', 'mealTimes', 'lastPickedAt',
+          'createdAt', 'updatedAt'
         ]) &&
         data.uid == userId &&
         data.id == restaurantId &&
@@ -116,6 +133,10 @@ service cloud.firestore {
         isOptionalIntegerWithin(data, 'estimatedSpendTwd', 0, 1000000) &&
         isOptionalNumberWithin(data, 'rating', 0, 5) &&
         isOptionalBoolean(data, 'openNow') &&
+        isOptionalStringWithin(data, 'googleMapsUrl', 2000) &&
+        isOptionalIntegerWithin(data, 'favoriteLevel', 1, 3) &&
+        isValidRestaurantMealTimes(data) &&
+        isOptionalStringWithin(data, 'lastPickedAt', 40) &&
         isValidRestaurantLocation(data) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp &&
@@ -132,11 +153,11 @@ service cloud.firestore {
       return data is map &&
         hasRequiredFields(data, [
           'uid', 'id', 'restaurantId', 'placeId', 'restaurantSnapshot',
-          'eatenAt', 'actualSpendTwd', 'createdAt', 'updatedAt'
+          'eatenAt', 'actualSpendTwd', 'mealTime', 'createdAt', 'updatedAt'
         ]) &&
         hasOnlyAllowedFields(data, [
           'uid', 'id', 'restaurantId', 'placeId', 'restaurantSnapshot',
-          'eatenAt', 'actualSpendTwd', 'createdAt', 'updatedAt'
+          'eatenAt', 'actualSpendTwd', 'mealTime', 'createdAt', 'updatedAt'
         ]) &&
         data.uid == userId &&
         data.id == recordId &&
@@ -148,6 +169,7 @@ service cloud.firestore {
         data.eatenAt.matches('^\\d{4}-\\d{2}-\\d{2}T.*Z$') &&
         (data.actualSpendTwd == null ||
           (data.actualSpendTwd is int && data.actualSpendTwd >= 0 && data.actualSpendTwd <= 1000000)) &&
+        (!('mealTime' in data) || data.mealTime in ['breakfast', 'lunch', 'dinner']) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp &&
         data.updatedAt == request.time;
