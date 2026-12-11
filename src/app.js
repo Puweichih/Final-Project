@@ -573,13 +573,11 @@ async function saveRestaurantForm() {
     return;
   }
   const normalizedName = normalizeRestaurantName(name);
-  const duplicate = state.restaurants.some(restaurant => {
-    if (restaurant.id === editId || normalizeRestaurantName(restaurant.name) !== normalizedName) return false;
-    const existingAddress = normalizeRestaurantName(restaurant.address || '');
-    return !address || !existingAddress || existingAddress === normalizeRestaurantName(address);
-  });
+  const duplicate = state.restaurants.some(restaurant =>
+    restaurant.id !== editId && normalizeRestaurantName(restaurant.name) === normalizedName
+  );
   if (duplicate) {
-    if (modalError) modalError.textContent = '相同名稱與地址的餐廳已存在，請重新確認。';
+    if (modalError) modalError.textContent = '相同名稱的餐廳已存在，請確認名稱或編輯既有餐廳。';
     form.querySelector('[name="name"]')?.focus();
     return;
   }
