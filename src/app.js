@@ -122,17 +122,26 @@ function pageHeading(section, title, subtitle, action = '') {
 
 function home() {
   const mealButtons = MEAL_TIMES.map(item => `<button type="button" class="meal-time-chip${state.activeMealTime === item.value ? ' chosen' : ''}" data-action="select-meal-time" data-meal-time="${item.value}" aria-pressed="${state.activeMealTime === item.value}">${item.label}</button>`).join('');
-  return `${pageHeading('餐廳挑選', '今天，想吃點什麼？', '從你新增的餐廳中，依照時段和最近用餐紀錄抽選。')}<div class="home-grid"><section class="search-panel"><div class="panel-heading"><div class="step-number">🍽️</div><div><h2>選擇用餐時段</h2><p>只從適合這個時段的餐廳抽選</p></div><span class="panel-spark">✳</span></div><div class="meal-time-options" role="group" aria-label="用餐時段">${mealButtons}</div><label class="field-label" for="budget">每人預算上限</label><div class="money-input"><span>NT$</span><input id="budget" type="number" min="0" step="1" value="${state.preferences.budgetMaxTwd ?? ''}" placeholder="不限"><span class="unit">TWD</span></div><small class="field-hint">未填價格的餐廳仍會列入抽選</small><div class="form-error" id="form-error"></div><button class="primary-btn draw-btn" data-action="draw" ${state.loading ? 'disabled' : ''}><span>${state.loading ? '抽選中…' : '✳　開始抽選'}</span><span class="btn-arrow">→</span></button><div class="secure-note">候選餐廳只來自「我的餐廳」</div></section><aside class="right-rail"><div class="result-panel">${resultView()}</div><div class="quick-stats"><div class="stats-metric"><span class="stats-icon">⌂</span><span><b>${state.restaurants.length}</b><small>我的餐廳</small></span></div><div class="stats-metric"><span class="stats-icon history-icon">▤</span><span><b>${state.records.length}</b><small>用餐紀錄</small></span></div><button data-page="restaurants">管理清單 <span>↗</span></button></div><div class="mini-note"><span>✦</span><p><b>Jia Sa 小提醒</b><br/>餐廳依個人喜好分級；用餐紀錄會依各級冷卻天數暫時排除。</p></div></aside></div>`;
+  const canStart = !state.loading && !state.hasSearched;
+  const canReroll = !state.loading && state.hasSearched && Boolean(state.result) && hasRemainingCandidates();
+  const drawStatus = state.hasSearched && state.candidates.length
+    ? `本輪已看 ${state.shownIds.length}/${state.candidates.length} 間餐廳`
+    : '候選餐廳只來自「我的餐廳」';
+  return `${pageHeading('餐廳挑選', '今天，想吃點什麼？', '從你新增的餐廳中，依照時段和最近用餐紀錄抽選。')}<div class="home-grid"><section class="search-panel"><div class="panel-heading"><div class="step-number">🍽️</div><div><h2>選擇用餐時段</h2><p>只從適合這個時段的餐廳抽選</p></div><span class="panel-spark">✳</span></div><div class="meal-time-options" role="group" aria-label="用餐時段">${mealButtons}</div><label class="field-label" for="budget">每人預算上限</label><div class="money-input"><span>NT$</span><input id="budget" type="number" min="0" step="1" value="${state.preferences.budgetMaxTwd ?? ''}" placeholder="不限"><span class="unit">TWD</span></div><small class="field-hint">未填價格的餐廳仍會列入抽選</small><div class="form-error" id="form-error"></div><div class="draw-actions"><button id="draw-button" class="primary-btn draw-btn" data-action="draw" ${canStart ? '' : 'disabled'}><span>${state.loading && !state.hasSearched ? '抽選中…' : '✳　開始抽選'}</span><span class="btn-arrow">→</span></button><button id="reroll-button" class="primary-btn draw-btn reroll-control" data-action="reroll" ${canReroll ? '' : 'disabled'}><span>⟳　再抽一次</span><span class="btn-arrow">→</span></button></div><div class="secure-note">${drawStatus}</div></section><aside class="right-rail"><div class="result-panel">${resultView()}</div><div class="quick-stats"><div class="stats-metric"><span class="stats-icon">⌂</span><span><b>${state.restaurants.length}</b><small>我的餐廳</small></span></div><div class="stats-metric"><span class="stats-icon history-icon">▤</span><span><b>${state.records.length}</b><small>用餐紀錄</small></span></div><button data-page="restaurants">管理清單 <span>↗</span></button></div><div class="mini-note"><span>✦</span><p><b>Jia Sa 小提醒</b><br/>餐廳依個人喜好分級；用餐紀錄會依各級冷卻天數暫時排除。</p></div></aside></div>`;
 }
 
 function resultView() {
   if (state.loading) return `<div class="result-empty"><div class="loader"></div><span class="eyebrow">PICKING FOR YOU</span><h3>正在替你做決定</h3><p>查看時段、預算和最近用餐紀錄…</p></div>`;
   if (state.result) {
     const restaurant = state.result;
+    const roundComplete = state.candidates.length > 0 && !hasRemainingCandidates();
     const mapAction = restaurant.googleMapsUrl
       ? `<a class="map-btn" href="${esc(googleMapsUrl(restaurant))}" target="_blank" rel="noopener noreferrer">⌖　開啟地圖</a>`
       : '';
-    return `<div class="result-top"><span class="result-tag"><i></i>為你抽出</span><button class="icon-btn" data-action="candidate-list" aria-label="查看候選清單">☷</button></div><div class="winner-art"><span class="confetti c1">✳</span><span class="confetti c2">✦</span><span class="winner-emoji">${foodEmoji(restaurant.name)}</span></div><p class="winner-kicker">${mealTimeLabel(state.activeMealTime)} · TODAY'S PICK</p><h3 class="winner-name">${esc(restaurant.name)}</h3><p class="winner-address">${esc(restaurant.address || '尚未填寫地址')}</p><div class="winner-meta">${favoriteBadge(restaurant)}${priceBadge(restaurant)}</div><div class="winner-meal-times">適用時段：${mealTimeBadges(restaurant.mealTimes)}</div><div class="result-actions">${mapAction}<button class="ghost-btn" data-action="record" data-id="${esc(restaurant.id)}">＋ 記錄用餐</button></div><button class="reroll-btn" data-action="reroll">⟳　再抽一次 <small>${state.shownIds.length}/${state.candidates.length} 已看</small></button>`;
+    const completedRoundNotice = roundComplete
+      ? `<div class="round-complete"><p>本輪候選已抽完，請重設本輪或更改篩選條件後再抽選。</p><button type="button" class="outline-btn" data-action="restart">重設本輪</button></div>`
+      : '';
+    return `<div class="result-top"><span class="result-tag"><i></i>為你抽出</span><button class="icon-btn" data-action="candidate-list" aria-label="查看候選清單">☷</button></div><div class="winner-art"><span class="confetti c1">✳</span><span class="confetti c2">✦</span><span class="winner-emoji">${foodEmoji(restaurant.name)}</span></div><p class="winner-kicker">${mealTimeLabel(state.activeMealTime)} · TODAY'S PICK</p><h3 class="winner-name">${esc(restaurant.name)}</h3><p class="winner-address">${esc(restaurant.address || '尚未填寫地址')}</p><div class="winner-meta">${favoriteBadge(restaurant)}${priceBadge(restaurant)}</div><div class="winner-meal-times">適用時段：${mealTimeBadges(restaurant.mealTimes)}</div><div class="result-actions">${mapAction}<button class="ghost-btn" data-action="record" data-id="${esc(restaurant.id)}">＋ 記錄用餐</button></div>${completedRoundNotice}`;
   }
   if (state.notice) {
     return `<div class="result-empty"><span class="empty-icon">✳</span><span class="eyebrow">ROUND COMPLETE</span><h3>${esc(state.notice)}</h3><p>本輪候選餐廳已全部抽過。你可以調整條件，或重設本輪後重新抽選。</p><button class="primary-btn compact" data-action="adjust-conditions">調整條件</button><button class="text-btn" data-action="restart">重設本輪，回到尚未抽選狀態 →</button></div>`;
@@ -247,7 +256,7 @@ function historyPage() {
 
 function settingsPage() {
   const days = state.preferences.cooldownDays || DEFAULT_COOLDOWN_DAYS;
-  return `${pageHeading('個人資料', '設定', '調整預算與不同喜好等級的冷卻時間。')}<div class="settings-grid"><section class="setting-card"><div class="setting-icon">♙</div><div><p class="eyebrow green">ACCOUNT</p><h2>登入帳號</h2><p class="setting-copy">${esc(state.user?.displayName)}<br/>${esc(state.user?.email)}</p><span class="demo-status">已使用 Google 帳號登入</span></div></section><section class="setting-card"><div class="setting-icon">✳</div><div class="setting-content"><p class="eyebrow green">DRAW PREFERENCES</p><h2>抽選偏好</h2><label class="setting-field">每人預算上限 <span>NT$ <input id="setting-budget" type="number" min="0" step="1" value="${state.preferences.budgetMaxTwd ?? ''}" placeholder="不限"></span></label><p class="setting-copy cooldown-intro">各級皆從用餐紀錄起算；冷卻天數可設為 0 至 7 天。</p>${FAVORITE_LEVELS.map(level => `<label class="setting-field cooldown-setting"><span><b>第 ${level.value} 級</b><small>${level.label}</small></span><span><input id="cooldown-${level.value}" type="number" min="0" max="7" step="1" value="${Number(days[level.value] ?? DEFAULT_COOLDOWN_DAYS[level.value])}"> 天</span></label>`).join('')}<button class="primary-btn compact" data-action="save-settings">儲存設定</button></div></section><section class="setting-card"><div class="setting-icon">↻</div><div><p class="eyebrow green">DATA SYNC</p><h2>資料同步</h2><p class="setting-copy">Firestore 雲端同步：<b>${state.sync}</b><br/>個人餐廳、用餐紀錄和偏好會依帳號同步。</p></div></section><section class="setting-card"><div class="setting-icon">⌖</div><div><p class="eyebrow green">LOCATION & PRIVACY</p><h2>資料說明</h2><p class="setting-copy">Jia Sa 不會讀取目前位置，也不會自動搜尋餐廳。你新增的餐廳、用餐紀錄和偏好會依帳號保存在 Firestore；Google 地圖按鈕只會開啟地圖頁面。</p></div></section><div class="logout-row"><div><b>登出 Jia Sa</b><small>登出後會清除畫面中的個人資料。</small></div><button class="outline-btn" data-action="logout">登出帳號 →</button></div></div>`;
+  return `${pageHeading('個人資料', '設定', '調整預算與不同喜好等級的冷卻時間。')}<div class="settings-grid"><section class="setting-card"><div class="setting-icon">♙</div><div><p class="eyebrow green">ACCOUNT</p><h2>登入帳號</h2><p class="setting-copy">${esc(state.user?.displayName)}<br/>${esc(state.user?.email)}</p><span class="demo-status">已使用 Google 帳號登入</span></div></section><section class="setting-card"><div class="setting-icon">✳</div><div class="setting-content"><p class="eyebrow green">DRAW PREFERENCES</p><h2>抽選偏好</h2><label class="setting-field">每人預算上限 <span>NT$ <input id="setting-budget" type="number" min="0" step="1" value="${state.preferences.budgetMaxTwd ?? ''}" placeholder="不限"></span></label><p class="setting-copy cooldown-intro">各級從用餐紀錄起算，可設 0 至 7 天。恢復預設會填入 7、5、3 天；按「儲存設定」後套用。</p>${FAVORITE_LEVELS.map(level => `<label class="setting-field cooldown-setting"><span><b>第 ${level.value} 級</b><small>${level.label}</small></span><span><input id="cooldown-${level.value}" type="number" min="0" max="7" step="1" value="${Number(days[level.value] ?? DEFAULT_COOLDOWN_DAYS[level.value])}"> 天</span></label>`).join('')}<div class="setting-actions"><button type="button" class="outline-btn" data-action="reset-cooldown-defaults">恢復預設</button><button type="button" class="primary-btn compact" data-action="save-settings">儲存設定</button></div></div></section><section class="setting-card"><div class="setting-icon">↻</div><div><p class="eyebrow green">DATA SYNC</p><h2>資料同步</h2><p class="setting-copy">Firestore 雲端同步：<b>${state.sync}</b><br/>個人餐廳、用餐紀錄和偏好會依帳號同步。</p></div></section><section class="setting-card"><div class="setting-icon">⌖</div><div><p class="eyebrow green">LOCATION & PRIVACY</p><h2>資料說明</h2><p class="setting-copy">Jia Sa 不會讀取目前位置，也不會自動搜尋餐廳。你新增的餐廳、用餐紀錄和偏好會依帳號保存在 Firestore；Google 地圖按鈕只會開啟地圖頁面。</p></div></section><div class="logout-row"><div><b>登出 Jia Sa</b><small>登出後會清除畫面中的個人資料。</small></div><button class="outline-btn" data-action="logout">登出帳號 →</button></div></div>`;
 }
 
 function modal() {
@@ -269,7 +278,7 @@ function restaurantModal(restaurant) {
     : restaurant.id ? MEAL_TIMES.map(item => item.value) : [];
   const currentLevel = favoriteLevel(restaurant);
   const googleLink = '<a class="outline-btn google-lookup-btn" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">⌖ 開啟 Google 地圖</a>';
-  return `<div class="modal-backdrop" data-action="close-modal"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" data-action="close-modal" aria-label="關閉">×</button><p class="eyebrow green">YOUR PLACES</p><h2 id="modal-title">${restaurant.id ? '編輯餐廳' : '新增餐廳'}</h2><p class="modal-sub">餐廳名稱必填；地址和 Google 地圖網址可選填。</p><form id="restaurant-form"><input type="hidden" name="id" value="${esc(restaurant.id || '')}"><label>餐廳名稱 <em>*</em><input name="name" required maxlength="80" value="${esc(restaurant.name || '')}" placeholder="例如：巷口那間咖哩"></label><label>地址<input name="address" maxlength="300" value="${esc(restaurant.address || '')}" placeholder="選填"></label><div class="map-link-field"><label for="restaurant-map-url">Google 地圖網址（選填）</label><input id="restaurant-map-url" name="googleMapsUrl" type="url" maxlength="2000" value="${esc(restaurant.googleMapsUrl || '')}" placeholder="貼上 Google 地圖分享連結"><div class="map-link-help">${googleLink}<small>忘記餐廳名稱或想確認地點？開啟 Google 地圖查詢後，回到這裡填寫餐廳名稱；也可以貼上分享連結。</small></div></div><fieldset class="preference-fieldset"><legend>我的喜好等級</legend><p class="field-hint">未選擇時預設為第 1 級。等級會影響用餐後的冷卻時間，可在設定中修改天數。</p><div class="favorite-level-options">${FAVORITE_LEVELS.map(level => `<label class="favorite-level-option level-${level.value}"><input type="radio" name="favoriteLevel" value="${level.value}" ${currentLevel === level.value ? 'checked' : ''}><span><b>第 ${level.value} 級</b><strong>${level.label}</strong><small>${level.description}</small></span></label>`).join('')}</div></fieldset><fieldset class="preference-fieldset"><legend>適合的用餐時段</legend><p class="field-hint">可複選；抽選時只會列入符合所選時段的餐廳。</p><div class="meal-checkboxes">${mealTimeCheckboxes(selectedTimes)}</div><small class="field-error" id="meal-time-error"></small></fieldset><label>每人預估花費（新臺幣）<input name="estimatedSpendTwd" type="number" min="0" max="1000000" step="1" value="${restaurant.estimatedSpendTwd ?? ''}" placeholder="選填"></label><div class="modal-error" id="modal-error"></div><div class="modal-actions">${restaurant.id ? `<button type="button" class="text-btn danger-text delete-action-btn" data-action="delete-restaurant" data-id="${esc(restaurant.id)}">刪除餐廳</button>` : ''}<button type="button" class="outline-btn" data-action="close-modal">取消</button><button class="primary-btn compact" type="button" data-action="save-restaurant" ${state.saving ? 'disabled' : ''}>${state.saving ? '儲存中…' : '儲存餐廳'}</button></div></form></section></div>`;
+  return `<div class="modal-backdrop" data-action="close-modal"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" data-action="close-modal" aria-label="關閉">×</button><p class="eyebrow green">YOUR PLACES</p><h2 id="modal-title">${restaurant.id ? '編輯餐廳' : '新增餐廳'}</h2><p class="modal-sub">餐廳名稱必填；地址和 Google 地圖網址可選填。</p><form id="restaurant-form"><input type="hidden" name="id" value="${esc(restaurant.id || '')}"><label>餐廳名稱 <em>*</em><input name="name" required maxlength="80" value="${esc(restaurant.name || '')}" placeholder="例如：巷口那間咖哩"></label><label>地址<input name="address" maxlength="300" value="${esc(restaurant.address || '')}" placeholder="選填"></label><div class="map-link-field"><label for="restaurant-map-url">Google 地圖網址（選填）</label><input id="restaurant-map-url" name="googleMapsUrl" type="url" maxlength="2000" value="${esc(restaurant.googleMapsUrl || '')}" placeholder="貼上 Google 地圖分享連結"><div class="map-link-help">${googleLink}<small>忘記餐廳名稱或想確認地點？開啟 Google 地圖查詢後，回到這裡填寫餐廳名稱；也可以貼上分享連結。</small></div></div><fieldset class="preference-fieldset"><legend>我的喜好等級</legend><p class="field-hint">未選擇時預設為第 1 級。等級會影響用餐後的冷卻時間，可在設定中修改天數。</p><div class="favorite-level-options">${FAVORITE_LEVELS.map(level => `<label class="favorite-level-option level-${level.value}"><input type="radio" name="favoriteLevel" value="${level.value}" ${currentLevel === level.value ? 'checked' : ''}><span><b>第 ${level.value} 級</b><strong>${level.label}</strong><small>${level.description}</small></span></label>`).join('')}</div></fieldset><fieldset class="preference-fieldset"><legend>適合的用餐時段</legend><p class="field-hint">可複選；抽選時只會列入符合所選時段的餐廳。</p><div class="meal-checkboxes">${mealTimeCheckboxes(selectedTimes)}</div><small class="field-error" id="meal-time-error"></small></fieldset><label>每人預估花費（新臺幣）<input name="estimatedSpendTwd" type="number" min="0" max="1000000" step="1" value="${restaurant.estimatedSpendTwd ?? ''}" placeholder="選填"></label><div class="modal-error" id="modal-error"></div><div class="modal-actions">${restaurant.id ? `<button type="button" class="text-btn danger-text delete-action-btn" data-action="delete-restaurant" data-id="${esc(restaurant.id)}">刪除餐廳</button>` : ''}<button type="button" class="outline-btn" data-action="close-modal">取消</button><button class="primary-btn compact" type="submit" ${state.saving ? 'disabled' : ''}>${state.saving ? '儲存中…' : '儲存餐廳'}</button></div></form></section></div>`;
 }
 
 function toLocalInput(value) {
@@ -306,7 +315,7 @@ function recordModal(record) {
   const selected = findRecordRestaurantChoice(restaurantName, choices);
   const googleLink = '<a class="outline-btn google-lookup-btn" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">⌖ 開啟 Google 地圖</a>';
   const mealTime = record.mealTime || inferMealTime(record.eatenAt || new Date());
-  return `<div class="modal-backdrop" data-action="close-modal"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" data-action="close-modal" aria-label="關閉">×</button><p class="eyebrow green">DINING LOG</p><h2 id="modal-title">${record.id ? '編輯用餐紀錄' : '記錄已用餐'}</h2><p class="modal-sub">記下餐廳與用餐時間，Jia Sa 會依該餐廳的喜好等級套用冷卻天數。</p><form id="record-form"><input type="hidden" name="id" value="${esc(record.id || '')}"><input type="hidden" id="record-restaurant-id" name="restaurantId" value="${esc(selected?.id || record.restaurantId || '')}"><label class="record-restaurant-field">餐廳 <em>*</em><input id="record-restaurant-search" name="restaurantSearch" list="record-restaurant-options" autocomplete="off" required maxlength="80" value="${esc(restaurantName)}" placeholder="選擇已新增餐廳，或輸入餐廳名稱"><datalist id="record-restaurant-options">${choices.map(choice => `<option value="${esc(choice.name)}" label="${esc(choice.address || '我的餐廳／過往紀錄')}"></option>`).join('')}</datalist></label><small class="record-restaurant-address" id="record-restaurant-address">${selected ? `地址：${esc(selected.address || '尚未記錄地址')}` : '若餐廳尚未加入清單，完成紀錄後可選擇立即新增。'}</small><div class="record-map-search-field">${googleLink}<small>想不起餐廳名稱？可先開啟 Google 地圖查詢，確認店名後回到這裡填寫。</small></div><div class="field-row record-field-row"><label>用餐日期與時間 <em>*</em><input name="eatenAt" type="datetime-local" required value="${record.eatenAt ? toLocalInput(record.eatenAt) : toLocalInput(new Date())}"></label><label>用餐時段 <select name="mealTime">${MEAL_TIMES.map(item => `<option value="${item.value}" ${mealTime === item.value ? 'selected' : ''}>${item.label}</option>`).join('')}</select></label></div><label>實際花費（新臺幣）<input name="actualSpendTwd" type="number" min="0" max="1000000" step="1" value="${record.actualSpendTwd ?? ''}" placeholder="選填"></label><div class="modal-error" id="modal-error"></div><div class="modal-actions">${record.id ? `<button type="button" class="text-btn danger-text delete-action-btn" data-action="delete-record" data-id="${esc(record.id)}">刪除此紀錄</button>` : ''}<button type="button" class="outline-btn" data-action="close-modal">取消</button><button class="primary-btn compact" type="button" data-action="save-record" ${state.saving ? 'disabled' : ''}>${state.saving ? '儲存中…' : '儲存紀錄'}</button></div></form></section></div>`;
+  return `<div class="modal-backdrop" data-action="close-modal"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" data-action="close-modal" aria-label="關閉">×</button><p class="eyebrow green">DINING LOG</p><h2 id="modal-title">${record.id ? '編輯用餐紀錄' : '記錄已用餐'}</h2><p class="modal-sub">記下餐廳與用餐時間，Jia Sa 會依該餐廳的喜好等級套用冷卻天數。</p><form id="record-form"><input type="hidden" name="id" value="${esc(record.id || '')}"><input type="hidden" id="record-restaurant-id" name="restaurantId" value="${esc(selected?.id || record.restaurantId || '')}"><label class="record-restaurant-field">餐廳 <em>*</em><input id="record-restaurant-search" name="restaurantSearch" list="record-restaurant-options" autocomplete="off" required maxlength="80" value="${esc(restaurantName)}" placeholder="選擇已新增餐廳，或輸入餐廳名稱"><datalist id="record-restaurant-options">${choices.map(choice => `<option value="${esc(choice.name)}" label="${esc(choice.address || '我的餐廳／過往紀錄')}"></option>`).join('')}</datalist></label><small class="record-restaurant-address" id="record-restaurant-address">${selected ? `地址：${esc(selected.address || '尚未記錄地址')}` : '若餐廳尚未加入清單，完成紀錄後可選擇立即新增。'}</small><div class="record-map-search-field">${googleLink}<small>想不起餐廳名稱？可先開啟 Google 地圖查詢，確認店名後回到這裡填寫。</small></div><div class="field-row record-field-row"><label>用餐日期與時間 <em>*</em><input name="eatenAt" type="datetime-local" required value="${record.eatenAt ? toLocalInput(record.eatenAt) : toLocalInput(new Date())}"></label><label>用餐時段 <select name="mealTime">${MEAL_TIMES.map(item => `<option value="${item.value}" ${mealTime === item.value ? 'selected' : ''}>${item.label}</option>`).join('')}</select></label></div><label>實際花費（新臺幣）<input name="actualSpendTwd" type="number" min="0" max="1000000" step="1" value="${record.actualSpendTwd ?? ''}" placeholder="選填"></label><div class="modal-error" id="modal-error"></div><div class="modal-actions">${record.id ? `<button type="button" class="text-btn danger-text delete-action-btn" data-action="delete-record" data-id="${esc(record.id)}">刪除此紀錄</button>` : ''}<button type="button" class="outline-btn" data-action="close-modal">取消</button><button class="primary-btn compact" type="submit" ${state.saving ? 'disabled' : ''}>${state.saving ? '儲存中…' : '儲存紀錄'}</button></div></form></section></div>`;
 }
 
 function render(animatePage = false) {
@@ -391,8 +400,30 @@ function availableRestaurants() {
   });
 }
 
+function hasRemainingCandidates() {
+  const shown = new Set(state.shownIds.map(id => String(id)));
+  return state.candidates.some(restaurant => !shown.has(String(restaurant.id)));
+}
+
+function updateDrawControls() {
+  const drawButton = root.querySelector('#draw-button');
+  const rerollButton = root.querySelector('#reroll-button');
+  const status = root.querySelector('.secure-note');
+  if (drawButton) drawButton.disabled = state.loading || state.hasSearched;
+  if (rerollButton) {
+    rerollButton.disabled = state.loading || !state.hasSearched || !state.result || !hasRemainingCandidates();
+  }
+  if (status) {
+    status.textContent = state.hasSearched && state.candidates.length
+      ? `本輪已看 ${state.shownIds.length}/${state.candidates.length} 間餐廳`
+      : '候選餐廳只來自「我的餐廳」';
+  }
+}
+
 async function draw(reroll = false) {
   if (state.loading) return;
+  if (reroll && (!state.hasSearched || !state.result || !hasRemainingCandidates())) return;
+  if (!reroll && state.hasSearched) return;
   saveSearchInputs();
   const budget = state.preferences.budgetMaxTwd;
   const error = document.querySelector('#form-error');
@@ -411,7 +442,8 @@ async function draw(reroll = false) {
   const candidates = availableRestaurants();
   state.candidates = candidates;
   if (reroll) {
-    const remaining = candidates.filter(restaurant => !state.shownIds.includes(restaurant.id));
+    const shown = new Set(state.shownIds.map(id => String(id)));
+    const remaining = candidates.filter(restaurant => !shown.has(String(restaurant.id)));
     if (!remaining.length) {
       state.result = null;
       state.notice = '本輪候選餐廳已全部看過';
@@ -443,12 +475,11 @@ function saveSearchInputs() {
   const currentBudget = state.preferences.budgetMaxTwd == null ? null : Number(state.preferences.budgetMaxTwd);
   if (nextBudget === currentBudget) {
     state.preferences.budgetMaxTwd = nextBudget;
-    return;
+    return false;
   }
   state.preferences.budgetMaxTwd = nextBudget;
   clearDrawState();
-  const panel = document.querySelector('.result-panel');
-  if (panel) panel.innerHTML = resultView();
+  return true;
 }
 
 function clearDrawState() {
@@ -490,6 +521,14 @@ function saveSettings() {
     render();
     toast('設定已儲存。');
   }).catch(() => {});
+}
+
+function restoreCooldownDefaults() {
+  for (const level of FAVORITE_LEVELS) {
+    const input = document.querySelector(`#cooldown-${level.value}`);
+    if (input) input.value = DEFAULT_COOLDOWN_DAYS[level.value];
+  }
+  toast('已恢復預設冷卻天數（7、5、3 天）；按「儲存設定」後套用。');
 }
 
 function isGoogleMapsUrl(value) {
@@ -545,7 +584,7 @@ async function saveRestaurantForm() {
     return;
   }
   state.saving = true;
-  const button = form.querySelector('[data-action="save-restaurant"]');
+  const button = form.querySelector('button[type="submit"]');
   if (button) { button.disabled = true; button.textContent = '儲存中…'; }
   try {
     await sync(() => dataService.saveRestaurant({
@@ -559,6 +598,7 @@ async function saveRestaurantForm() {
       estimatedSpendTwd: spend,
     }));
     await loadData();
+    clearDrawState();
     await animateModalOut();
     state.modal = null;
     state.editing = null;
@@ -570,7 +610,7 @@ async function saveRestaurantForm() {
     state.saving = false;
     const currentError = document.querySelector('#modal-error');
     if (currentError) currentError.textContent = error.message || '餐廳儲存失敗。';
-    const currentButton = document.querySelector('[data-action="save-restaurant"]');
+    const currentButton = document.querySelector('#restaurant-form button[type="submit"]');
     if (currentButton) { currentButton.disabled = false; currentButton.textContent = '儲存餐廳'; }
   }
 }
@@ -620,13 +660,11 @@ async function saveRecordForm() {
       actualSpendTwd: amount,
     }));
     await loadData();
+    clearDrawState();
     await animateModalOut();
     state.modal = null;
     state.editing = null;
     state.saving = false;
-    state.result = null;
-    state.candidates = [];
-    state.hasSearched = false;
     if (isNewRecord && !wasAdded) {
       state.pendingRestaurantName = name;
       state.modal = 'add-after-record';
@@ -642,7 +680,7 @@ async function saveRecordForm() {
 
 root.addEventListener('click', async event => {
   const button = event.target.closest('[data-action],[data-page]');
-  if (!button) return;
+  if (!button || button.disabled) return;
   const action = button.dataset.action;
   const page = button.dataset.page;
   if (page) { setPage(page); return; }
@@ -658,15 +696,11 @@ root.addEventListener('click', async event => {
       state.restaurants = [];
       state.records = [];
       state.preferences = defaultPreferences();
-      state.result = null;
+      clearDrawState();
       render();
     } else if (action === 'select-meal-time') {
       state.activeMealTime = button.dataset.mealTime;
-      state.result = null;
-      state.candidates = [];
-      state.shownIds = [];
-      state.hasSearched = false;
-      state.notice = '';
+      clearDrawState();
       render();
     } else if (action === 'draw') {
       await draw(false);
@@ -706,7 +740,7 @@ root.addEventListener('click', async event => {
       await loadData();
       state.modal = null;
       state.editing = null;
-      state.result = null;
+      clearDrawState();
       render();
       toast('餐廳已刪除。');
     } else if (action === 'record') {
@@ -722,13 +756,11 @@ root.addEventListener('click', async event => {
       await animateModalOut();
       state.modal = null;
       state.editing = null;
-      state.result = null;
+      clearDrawState();
       render();
       toast('用餐紀錄已刪除。');
-    } else if (action === 'save-restaurant') {
-      await saveRestaurantForm();
-    } else if (action === 'save-record') {
-      await saveRecordForm();
+    } else if (action === 'reset-cooldown-defaults') {
+      restoreCooldownDefaults();
     } else if (action === 'save-settings') {
       saveSettings();
     } else if (action === 'close-modal') {
@@ -758,7 +790,12 @@ root.addEventListener('click', async event => {
 
 root.addEventListener('input', event => {
   if (event.target.id === 'budget') {
-    saveSearchInputs();
+    const filterChanged = saveSearchInputs();
+    if (filterChanged) {
+      const panel = document.querySelector('.result-panel');
+      if (panel) panel.innerHTML = resultView();
+      updateDrawControls();
+    }
     if (event.target.value === '' || Number(event.target.value) >= 0) {
       const error = document.querySelector('#form-error');
       if (error) error.textContent = '';
