@@ -155,18 +155,34 @@ async function migrateLocalData(user) {
   const writes = [];
   const restaurants = [...new Map(state.restaurants.map(item => [item.id, item])).values()];
   const records = [...new Map(state.records.map(item => [item.id, item])).values()];
+  const [existingRestaurantSnapshot, existingRecordSnapshot] = await Promise.all([
+    getDocs(userCollection(user, 'restaurants')),
+    getDocs(userCollection(user, 'records')),
+  ]);
+  const restaurantCreatedAt = new Map(existingRestaurantSnapshot.docs.map(snapshot => [snapshot.id, snapshot.data().createdAt]));
+  const recordCreatedAt = new Map(existingRecordSnapshot.docs.map(snapshot => [snapshot.id, snapshot.data().createdAt]));
   for (const item of restaurants) {
     if (!item.id) continue;
     writes.push({
       ref: restaurantRef(user, String(item.id)),
-      data: cleanUndefined({ ...item, uid: user.uid, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }),
+      data: cleanUndefined({
+        ...item,
+        uid: user.uid,
+        createdAt: restaurantCreatedAt.get(String(item.id)) || serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }),
     });
   }
   for (const item of records) {
     if (!item.id) continue;
     writes.push({
       ref: recordRef(user, String(item.id)),
-      data: cleanUndefined({ ...item, uid: user.uid, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }),
+      data: cleanUndefined({
+        ...item,
+        uid: user.uid,
+        createdAt: recordCreatedAt.get(String(item.id)) || serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }),
     });
   }
   for (let offset = 0; offset < writes.length; offset += 450) {
