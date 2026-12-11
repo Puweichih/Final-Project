@@ -18,7 +18,6 @@ import {
 import { firebaseAuth, firestoreDb } from './firebase.js';
 
 const STORE_PREFIX = 'jiasa-user-data-v2:';
-const wait = (ms = 350) => new Promise(resolve => setTimeout(resolve, ms));
 const clone = value => JSON.parse(JSON.stringify(value));
 const freshState = () => ({
   preferences: { radiusKm: 2, budgetMaxTwd: null, minRating: null, openNowOnly: false, savedManualOrigin: null },
@@ -305,7 +304,6 @@ export const dataService = {
 
 export const placesService = {
   async search(origin, radiusKm) {
-    await wait(600);
     return clone(PLACES.filter(place => distanceKm(origin, place) <= radiusKm + 0.15));
   },
   searchOrigin(query) {
