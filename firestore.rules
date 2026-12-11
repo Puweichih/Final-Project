@@ -64,9 +64,9 @@ service cloud.firestore {
       return !('cooldownDays' in preferences) ||
         (preferences.cooldownDays is map &&
           preferences.cooldownDays.keys().hasOnly(['1', '2', '3']) &&
-          isOptionalIntegerWithin(preferences.cooldownDays, '1', 0, 365) &&
-          isOptionalIntegerWithin(preferences.cooldownDays, '2', 0, 365) &&
-          isOptionalIntegerWithin(preferences.cooldownDays, '3', 0, 365));
+          isOptionalIntegerWithin(preferences.cooldownDays, '1', 0, 7) &&
+          isOptionalIntegerWithin(preferences.cooldownDays, '2', 0, 7) &&
+          isOptionalIntegerWithin(preferences.cooldownDays, '3', 0, 7));
     }
     function isValidOrigin(origin) {
       return origin is map &&

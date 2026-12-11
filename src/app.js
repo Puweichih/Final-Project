@@ -80,6 +80,10 @@ async function loadData() {
     ...data.preferences,
     cooldownDays: { ...DEFAULT_COOLDOWN_DAYS, ...(data.preferences.cooldownDays || {}) },
   };
+  for (const level of FAVORITE_LEVELS) {
+    const days = Number(state.preferences.cooldownDays[level.value]);
+    state.preferences.cooldownDays[level.value] = Number.isInteger(days) ? Math.max(0, Math.min(7, days)) : DEFAULT_COOLDOWN_DAYS[level.value];
+  }
   state.restaurants = data.restaurants;
   state.records = data.records;
 }
@@ -118,7 +122,7 @@ function pageHeading(section, title, subtitle, action = '') {
 
 function home() {
   const mealButtons = MEAL_TIMES.map(item => `<button type="button" class="meal-time-chip${state.activeMealTime === item.value ? ' chosen' : ''}" data-action="select-meal-time" data-meal-time="${item.value}" aria-pressed="${state.activeMealTime === item.value}">${item.label}</button>`).join('');
-  return `${pageHeading('餐廳挑選', '今天，想吃點什麼？', '從你新增的餐廳中，依照時段和最近用餐紀錄抽選。')}<div class="home-grid"><section class="search-panel"><div class="panel-heading"><div class="step-number">01</div><div><h2>選擇用餐時段</h2><p>只從適合這個時段的餐廳抽選</p></div><span class="panel-spark">✳</span></div><div class="meal-time-options" role="group" aria-label="用餐時段">${mealButtons}</div><label class="field-label" for="budget">每人預算上限</label><div class="money-input"><span>NT$</span><input id="budget" type="number" min="0" step="1" value="${state.preferences.budgetMaxTwd ?? ''}" placeholder="不限"><span class="unit">TWD</span></div><small class="field-hint">未填價格的餐廳仍會列入抽選</small><div class="form-error" id="form-error"></div><button class="primary-btn draw-btn" data-action="draw" ${state.loading ? 'disabled' : ''}><span>${state.loading ? '抽選中…' : '✳　開始抽選'}</span><span class="btn-arrow">→</span></button><div class="secure-note">候選餐廳只來自「我的餐廳」</div></section><aside class="right-rail"><div class="result-panel">${resultView()}</div><div class="quick-stats"><div class="stats-metric"><span class="stats-icon">⌂</span><span><b>${state.restaurants.length}</b><small>我的餐廳</small></span></div><div class="stats-metric"><span class="stats-icon history-icon">▤</span><span><b>${state.records.length}</b><small>用餐紀錄</small></span></div><button data-page="restaurants">管理清單 <span>↗</span></button></div><div class="mini-note"><span>✦</span><p><b>Jia Sa 小提醒</b><br/>餐廳依個人喜好分級；用餐紀錄會依各級冷卻天數暫時排除。</p></div></aside></div>`;
+  return `${pageHeading('餐廳挑選', '今天，想吃點什麼？', '從你新增的餐廳中，依照時段和最近用餐紀錄抽選。')}<div class="home-grid"><section class="search-panel"><div class="panel-heading"><div class="step-number">🍽️</div><div><h2>選擇用餐時段</h2><p>只從適合這個時段的餐廳抽選</p></div><span class="panel-spark">✳</span></div><div class="meal-time-options" role="group" aria-label="用餐時段">${mealButtons}</div><label class="field-label" for="budget">每人預算上限</label><div class="money-input"><span>NT$</span><input id="budget" type="number" min="0" step="1" value="${state.preferences.budgetMaxTwd ?? ''}" placeholder="不限"><span class="unit">TWD</span></div><small class="field-hint">未填價格的餐廳仍會列入抽選</small><div class="form-error" id="form-error"></div><button class="primary-btn draw-btn" data-action="draw" ${state.loading ? 'disabled' : ''}><span>${state.loading ? '抽選中…' : '✳　開始抽選'}</span><span class="btn-arrow">→</span></button><div class="secure-note">候選餐廳只來自「我的餐廳」</div></section><aside class="right-rail"><div class="result-panel">${resultView()}</div><div class="quick-stats"><div class="stats-metric"><span class="stats-icon">⌂</span><span><b>${state.restaurants.length}</b><small>我的餐廳</small></span></div><div class="stats-metric"><span class="stats-icon history-icon">▤</span><span><b>${state.records.length}</b><small>用餐紀錄</small></span></div><button data-page="restaurants">管理清單 <span>↗</span></button></div><div class="mini-note"><span>✦</span><p><b>Jia Sa 小提醒</b><br/>餐廳依個人喜好分級；用餐紀錄會依各級冷卻天數暫時排除。</p></div></aside></div>`;
 }
 
 function resultView() {
@@ -240,7 +244,7 @@ function historyPage() {
 
 function settingsPage() {
   const days = state.preferences.cooldownDays || DEFAULT_COOLDOWN_DAYS;
-  return `${pageHeading('個人資料', '設定', '調整預算與不同喜好等級的冷卻時間。')}<div class="settings-grid"><section class="setting-card"><div class="setting-icon">♙</div><div><p class="eyebrow green">ACCOUNT</p><h2>登入帳號</h2><p class="setting-copy">${esc(state.user?.displayName)}<br/>${esc(state.user?.email)}</p><span class="demo-status">已使用 Google 帳號登入</span></div></section><section class="setting-card"><div class="setting-icon">✳</div><div class="setting-content"><p class="eyebrow green">DRAW PREFERENCES</p><h2>抽選偏好</h2><label class="setting-field">每人預算上限 <span>NT$ <input id="setting-budget" type="number" min="0" step="1" value="${state.preferences.budgetMaxTwd ?? ''}" placeholder="不限"></span></label><p class="setting-copy cooldown-intro">第 1 級從用餐紀錄起算；第 2、3 級從抽中該店起算。設定 0 天代表不套用冷卻。</p>${FAVORITE_LEVELS.map(level => `<label class="setting-field cooldown-setting"><span><b>第 ${level.value} 級</b><small>${level.label}</small></span><span><input id="cooldown-${level.value}" type="number" min="0" max="365" step="1" value="${Number(days[level.value] ?? DEFAULT_COOLDOWN_DAYS[level.value])}"> 天</span></label>`).join('')}<button class="primary-btn compact" data-action="save-settings">儲存設定</button></div></section><section class="setting-card"><div class="setting-icon">↻</div><div><p class="eyebrow green">DATA SYNC</p><h2>資料同步</h2><p class="setting-copy">Firestore 雲端同步：<b>${state.sync}</b><br/>個人餐廳、用餐紀錄和偏好會依帳號同步。</p></div></section><section class="setting-card"><div class="setting-icon">⌖</div><div><p class="eyebrow green">LOCATION & PRIVACY</p><h2>資料說明</h2><p class="setting-copy">Jia Sa 不會讀取目前位置，也不會自動搜尋餐廳。你新增的餐廳、用餐紀錄和偏好會依帳號保存在 Firestore；Google 地圖按鈕只會開啟地圖頁面。</p></div></section><div class="logout-row"><div><b>登出 Jia Sa</b><small>登出後會清除畫面中的個人資料。</small></div><button class="outline-btn" data-action="logout">登出帳號 →</button></div></div>`;
+  return `${pageHeading('個人資料', '設定', '調整預算與不同喜好等級的冷卻時間。')}<div class="settings-grid"><section class="setting-card"><div class="setting-icon">♙</div><div><p class="eyebrow green">ACCOUNT</p><h2>登入帳號</h2><p class="setting-copy">${esc(state.user?.displayName)}<br/>${esc(state.user?.email)}</p><span class="demo-status">已使用 Google 帳號登入</span></div></section><section class="setting-card"><div class="setting-icon">✳</div><div class="setting-content"><p class="eyebrow green">DRAW PREFERENCES</p><h2>抽選偏好</h2><label class="setting-field">每人預算上限 <span>NT$ <input id="setting-budget" type="number" min="0" step="1" value="${state.preferences.budgetMaxTwd ?? ''}" placeholder="不限"></span></label><p class="setting-copy cooldown-intro">第 1 級從用餐紀錄起算；第 2、3 級從抽中該店起算。冷卻天數可設為 0 至 7 天。</p>${FAVORITE_LEVELS.map(level => `<label class="setting-field cooldown-setting"><span><b>第 ${level.value} 級</b><small>${level.label}</small></span><span><input id="cooldown-${level.value}" type="number" min="0" max="7" step="1" value="${Number(days[level.value] ?? DEFAULT_COOLDOWN_DAYS[level.value])}"> 天</span></label>`).join('')}<button class="primary-btn compact" data-action="save-settings">儲存設定</button></div></section><section class="setting-card"><div class="setting-icon">↻</div><div><p class="eyebrow green">DATA SYNC</p><h2>資料同步</h2><p class="setting-copy">Firestore 雲端同步：<b>${state.sync}</b><br/>個人餐廳、用餐紀錄和偏好會依帳號同步。</p></div></section><section class="setting-card"><div class="setting-icon">⌖</div><div><p class="eyebrow green">LOCATION & PRIVACY</p><h2>資料說明</h2><p class="setting-copy">Jia Sa 不會讀取目前位置，也不會自動搜尋餐廳。你新增的餐廳、用餐紀錄和偏好會依帳號保存在 Firestore；Google 地圖按鈕只會開啟地圖頁面。</p></div></section><div class="logout-row"><div><b>登出 Jia Sa</b><small>登出後會清除畫面中的個人資料。</small></div><button class="outline-btn" data-action="logout">登出帳號 →</button></div></div>`;
 }
 
 function modal() {
@@ -450,8 +454,8 @@ function saveSettings() {
   const cooldownDays = {};
   for (const level of FAVORITE_LEVELS) {
     const value = Number(document.querySelector(`#cooldown-${level.value}`).value);
-    if (!Number.isInteger(value) || value < 0 || value > 365) {
-      toast('冷卻天數請輸入 0 至 365 的整數。');
+    if (!Number.isInteger(value) || value < 0 || value > 7) {
+      toast('冷卻天數請輸入 0 至 7 的整數。');
       return;
     }
     cooldownDays[level.value] = value;
@@ -535,6 +539,7 @@ async function saveRestaurantForm() {
       lastPickedAt: state.restaurants.find(restaurant => restaurant.id === editId)?.lastPickedAt,
     }));
     await loadData();
+    await animateModalOut();
     state.modal = null;
     state.editing = null;
     state.restaurantDraftId = null;
@@ -595,6 +600,7 @@ async function saveRecordForm() {
       actualSpendTwd: amount,
     }));
     await loadData();
+    await animateModalOut();
     state.modal = null;
     state.editing = null;
     state.saving = false;
@@ -691,6 +697,7 @@ root.addEventListener('click', async event => {
       if (!confirm('確定刪除此用餐紀錄？此操作會更新餐廳冷卻狀態。')) return;
       await sync(() => dataService.deleteRecord(button.dataset.id));
       await loadData();
+      await animateModalOut();
       state.modal = null;
       state.editing = null;
       state.result = null;
@@ -704,6 +711,7 @@ root.addEventListener('click', async event => {
       saveSettings();
     } else if (action === 'close-modal') {
       if (!state.saving && (event.target === button || button.classList.contains('modal-close'))) {
+        await animateModalOut();
         state.modal = null;
         state.editing = null;
         state.restaurantDraftId = null;
@@ -714,6 +722,7 @@ root.addEventListener('click', async event => {
       state.pendingRestaurantName = '';
       openModal('restaurant', { name });
     } else if (action === 'skip-add-after-record') {
+      await animateModalOut();
       state.modal = null;
       state.pendingRestaurantName = '';
       render();
