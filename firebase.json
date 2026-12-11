@@ -1,0 +1,15 @@
+{
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Jia Sa",
+        "supportEmail": "puweichih@gmail.com",
+        "authorizedRedirectUris": [
+          "https://jiasa-restaurant-picker-2026.firebaseapp.com/__/auth/handler",
+          "https://jiasa-restaurant-picker-2026.web.app/__/auth/handler",
+          "http://localhost"
+        ]
+      }
+    }
+  }
+}

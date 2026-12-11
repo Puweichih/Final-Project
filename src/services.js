@@ -1,6 +1,8 @@
-﻿import { DEMO_USER, PLACES, ORIGINS } from './data.js';
+import { PLACES, ORIGINS } from './data.js';
+import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut as firebaseSignOut } from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js';
+import { firebaseAuth } from './firebase.js';
 
-const STORE = 'shiguang-demo-v1';
+const STORE_PREFIX = 'jiasa-user-data-v2:';
 const wait = (ms=350) => new Promise(resolve => setTimeout(resolve, ms));
 const clone = value => JSON.parse(JSON.stringify(value));
 
@@ -14,25 +16,27 @@ function freshState(){
   };
 }
 
-function load(){ try { const loaded={ ...freshState(), ...JSON.parse(localStorage.getItem(STORE) || '{}') }; const seen=new Set(); const original=loaded.restaurants||[]; loaded.restaurants=original.filter(r=>{if(['m-1','m-2'].includes(r.id))return false;const name=String(r.name||'').trim().toLocaleLowerCase();const place=String(r.address||`${r.latitude??''},${r.longitude??''}`).trim().toLocaleLowerCase();const key=`${name}|${place}`;if(seen.has(key))return false;seen.add(key);return true}); return loaded; } catch { return freshState(); } }
-let state = load();
-function persist(){ localStorage.setItem(STORE, JSON.stringify(state)); }
+function load(userId){ try { const loaded={ ...freshState(), ...JSON.parse(localStorage.getItem(`${STORE_PREFIX}${userId}`) || '{}') }; const seen=new Set(); const original=loaded.restaurants||[]; loaded.restaurants=original.filter(r=>{if(['m-1','m-2'].includes(r.id))return false;const name=String(r.name||'').trim().toLocaleLowerCase();const place=String(r.address||`${r.latitude??''},${r.longitude??''}`).trim().toLocaleLowerCase();const key=`${name}|${place}`;if(seen.has(key))return false;seen.add(key);return true}); return loaded; } catch { return freshState(); } }
+let state = freshState();
+let currentUid = null;
+function persist(){ if(currentUid) localStorage.setItem(`${STORE_PREFIX}${currentUid}`, JSON.stringify(state)); }
 
 export const authService = {
-  currentUser: () => clone(state.user),
-  async signIn(){ await wait(450); state.user=clone(DEMO_USER); persist(); return clone(state.user); },
-  async signOut(){ await wait(180); state.user=null; persist(); },
+  currentUser: () => firebaseAuth.currentUser,
+  onChange(callback){ return onAuthStateChanged(firebaseAuth, callback); },
+  async signIn(){ const provider=new GoogleAuthProvider(); provider.setCustomParameters({prompt:'select_account'}); const result=await signInWithPopup(firebaseAuth,provider); return result.user; },
+  async signOut(){ await firebaseSignOut(firebaseAuth); },
 };
 
-function requireUser(){ if(!state.user) throw new Error('請先登入後再使用個人資料。'); }
+function requireUser(){ const user=authService.currentUser(); if(!user) throw new Error('請先登入後再使用個人資料。'); if(currentUid!==user.uid){state=load(user.uid);currentUid=user.uid;} return user; }
 export const dataService = {
   async read(){ requireUser(); await wait(220); return clone({preferences:state.preferences, restaurants:state.restaurants, records:state.records}); },
-  async savePreferences(preferences){ requireUser(); await wait(220); if(state.simulation.writeFailure) throw new Error('模擬同步失敗：請檢查網路後重試。'); state.preferences={...state.preferences,...preferences}; persist(); return clone(state.preferences); },
-  async saveRestaurant(restaurant){ requireUser(); await wait(220); if(state.simulation.writeFailure) throw new Error('模擬同步失敗：店家尚未儲存。'); const now=new Date().toISOString(); const item={...restaurant, id:restaurant.id||`m-${crypto.randomUUID()}`, source:restaurant.source||'manual', createdAt:restaurant.createdAt||now, updatedAt:now}; const i=state.restaurants.findIndex(x=>x.id===item.id); i<0?state.restaurants.push(item):state.restaurants.splice(i,1,item); persist(); return clone(item); },
-  async deleteRestaurant(id){ requireUser(); await wait(160); if(state.simulation.writeFailure) throw new Error('模擬同步失敗：店家尚未刪除。'); state.restaurants=state.restaurants.filter(x=>x.id!==id); persist(); },
-  async saveRecord(record){ requireUser(); await wait(220); if(state.simulation.writeFailure) throw new Error('模擬同步失敗：用餐紀錄尚未儲存。'); const now=new Date().toISOString(); const item={...record,id:record.id||`r-${crypto.randomUUID()}`,createdAt:record.createdAt||now,updatedAt:now}; const i=state.records.findIndex(x=>x.id===item.id); i<0?state.records.push(item):state.records.splice(i,1,item); persist(); return clone(item); },
-  async deleteRecord(id){ requireUser(); await wait(160); if(state.simulation.writeFailure) throw new Error('模擬同步失敗：用餐紀錄尚未刪除。'); state.records=state.records.filter(x=>x.id!==id); persist(); },
-  setSimulation(key,value){ state.simulation[key]=value; persist(); },
+  async savePreferences(preferences){ requireUser(); await wait(220); if(state.simulation.writeFailure) throw new Error('模擬本機儲存失敗：請檢查網路後重試。'); state.preferences={...state.preferences,...preferences}; persist(); return clone(state.preferences); },
+  async saveRestaurant(restaurant){ requireUser(); await wait(220); if(state.simulation.writeFailure) throw new Error('模擬本機儲存失敗：店家尚未儲存。'); const now=new Date().toISOString(); const item={...restaurant, id:restaurant.id||`m-${crypto.randomUUID()}`, source:restaurant.source||'manual', createdAt:restaurant.createdAt||now, updatedAt:now}; const i=state.restaurants.findIndex(x=>x.id===item.id); i<0?state.restaurants.push(item):state.restaurants.splice(i,1,item); persist(); return clone(item); },
+  async deleteRestaurant(id){ requireUser(); await wait(160); if(state.simulation.writeFailure) throw new Error('模擬本機儲存失敗：店家尚未刪除。'); state.restaurants=state.restaurants.filter(x=>x.id!==id); persist(); },
+  async saveRecord(record){ requireUser(); await wait(220); if(state.simulation.writeFailure) throw new Error('模擬本機儲存失敗：用餐紀錄尚未儲存。'); const now=new Date().toISOString(); const item={...record,id:record.id||`r-${crypto.randomUUID()}`,createdAt:record.createdAt||now,updatedAt:now}; const i=state.records.findIndex(x=>x.id===item.id); i<0?state.records.push(item):state.records.splice(i,1,item); persist(); return clone(item); },
+  async deleteRecord(id){ requireUser(); await wait(160); if(state.simulation.writeFailure) throw new Error('模擬本機儲存失敗：用餐紀錄尚未刪除。'); state.records=state.records.filter(x=>x.id!==id); persist(); },
+  setSimulation(key,value){ requireUser(); state.simulation[key]=value; persist(); },
 };
 
 export const placesService = {
