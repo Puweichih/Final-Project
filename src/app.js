@@ -278,7 +278,7 @@ function restaurantModal(restaurant) {
     : restaurant.id ? MEAL_TIMES.map(item => item.value) : [];
   const currentLevel = favoriteLevel(restaurant);
   const googleLink = '<a class="outline-btn google-lookup-btn" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">⌖ 開啟 Google 地圖</a>';
-  return `<div class="modal-backdrop" data-action="close-modal"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" data-action="close-modal" aria-label="關閉">×</button><p class="eyebrow green">YOUR PLACES</p><h2 id="modal-title">${restaurant.id ? '編輯餐廳' : '新增餐廳'}</h2><p class="modal-sub">餐廳名稱必填；地址和 Google 地圖網址可選填。</p><form id="restaurant-form"><input type="hidden" name="id" value="${esc(restaurant.id || '')}"><label>餐廳名稱 <em>*</em><input name="name" required maxlength="80" value="${esc(restaurant.name || '')}" placeholder="例如：巷口那間咖哩"></label><label>地址<input name="address" maxlength="300" value="${esc(restaurant.address || '')}" placeholder="選填"></label><div class="map-link-field"><label for="restaurant-map-url">Google 地圖網址（選填）</label><input id="restaurant-map-url" name="googleMapsUrl" type="url" maxlength="2000" value="${esc(restaurant.googleMapsUrl || '')}" placeholder="貼上 Google 地圖分享連結"><div class="map-link-help">${googleLink}<small>忘記餐廳名稱或想確認地點？開啟 Google 地圖查詢後，回到這裡填寫餐廳名稱；也可以貼上分享連結。</small></div></div><fieldset class="preference-fieldset"><legend>我的喜好等級</legend><p class="field-hint">未選擇時預設為第 1 級。等級會影響用餐後的冷卻時間，可在設定中修改天數。</p><div class="favorite-level-options">${FAVORITE_LEVELS.map(level => `<label class="favorite-level-option level-${level.value}"><input type="radio" name="favoriteLevel" value="${level.value}" ${currentLevel === level.value ? 'checked' : ''}><span><b>第 ${level.value} 級</b><strong>${level.label}</strong><small>${level.description}</small></span></label>`).join('')}</div></fieldset><fieldset class="preference-fieldset"><legend>適合的用餐時段</legend><p class="field-hint">可複選；抽選時只會列入符合所選時段的餐廳。</p><div class="meal-checkboxes">${mealTimeCheckboxes(selectedTimes)}</div><small class="field-error" id="meal-time-error"></small></fieldset><label>每人預估花費（新臺幣）<input name="estimatedSpendTwd" type="number" min="0" max="1000000" step="1" value="${restaurant.estimatedSpendTwd ?? ''}" placeholder="選填"></label><div class="modal-error" id="modal-error"></div><div class="modal-actions">${restaurant.id ? `<button type="button" class="text-btn danger-text delete-action-btn" data-action="delete-restaurant" data-id="${esc(restaurant.id)}">刪除餐廳</button>` : ''}<button type="button" class="outline-btn" data-action="close-modal">取消</button><button class="primary-btn compact" type="submit" ${state.saving ? 'disabled' : ''}>${state.saving ? '儲存中…' : '儲存餐廳'}</button></div></form></section></div>`;
+  return `<div class="modal-backdrop" data-action="close-modal"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" data-action="close-modal" aria-label="關閉">×</button><p class="eyebrow green">YOUR PLACES</p><h2 id="modal-title">${restaurant.id ? '編輯餐廳' : '新增餐廳'}</h2><p class="modal-sub">餐廳名稱必填；地址和 Google 地圖網址可選填。</p><form id="restaurant-form"><input type="hidden" name="id" value="${esc(restaurant.id || '')}"><label>餐廳名稱 <em>*</em><input name="name" required maxlength="80" value="${esc(restaurant.name || '')}" placeholder="例如：巷口那間咖哩"></label><label>地址<input name="address" maxlength="300" value="${esc(restaurant.address || '')}" placeholder="選填"></label><div class="map-link-field"><label for="restaurant-map-url">Google 地圖網址（選填）</label><input id="restaurant-map-url" name="googleMapsUrl" type="url" maxlength="2000" value="${esc(restaurant.googleMapsUrl || '')}" placeholder="貼上 Google 地圖分享連結"><div class="map-link-help">${googleLink}<small>忘記餐廳名稱或想確認地點？開啟 Google 地圖查詢後，回到這裡填寫餐廳名稱；也可以貼上分享連結。</small></div></div><fieldset class="preference-fieldset"><legend>我的喜好等級</legend><p class="field-hint">未選擇時預設為第 1 級。等級會影響用餐後的冷卻時間，可在設定中修改天數。</p><div class="favorite-level-options">${FAVORITE_LEVELS.map(level => `<label class="favorite-level-option level-${level.value}"><input type="radio" name="favoriteLevel" value="${level.value}" ${currentLevel === level.value ? 'checked' : ''}><span><b>第 ${level.value} 級</b><strong>${level.label}</strong><small>${level.description}</small></span></label>`).join('')}</div></fieldset><fieldset class="preference-fieldset"><legend>適合的用餐時段</legend><p class="field-hint">可複選；抽選時只會列入符合所選時段的餐廳。</p><div class="meal-checkboxes">${mealTimeCheckboxes(selectedTimes)}</div><small class="field-error" id="meal-time-error"></small></fieldset><label>每人預估花費（新臺幣）<input name="estimatedSpendTwd" type="number" min="0" max="1000000" step="1" value="${restaurant.estimatedSpendTwd ?? ''}" placeholder="選填"></label><div class="modal-error" id="modal-error"></div><div class="modal-actions">${restaurant.id ? `<button type="button" class="text-btn danger-text delete-action-btn" data-action="delete-restaurant" data-id="${esc(restaurant.id)}">刪除餐廳</button>` : ''}<button type="button" class="outline-btn" data-action="close-modal">取消</button><button class="primary-btn compact" type="button" data-action="save-restaurant" ${state.saving ? 'disabled' : ''}>${state.saving ? '儲存中…' : '儲存餐廳'}</button></div></form></section></div>`;
 }
 
 function toLocalInput(value) {
@@ -315,7 +315,7 @@ function recordModal(record) {
   const selected = findRecordRestaurantChoice(restaurantName, choices);
   const googleLink = '<a class="outline-btn google-lookup-btn" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">⌖ 開啟 Google 地圖</a>';
   const mealTime = record.mealTime || inferMealTime(record.eatenAt || new Date());
-  return `<div class="modal-backdrop" data-action="close-modal"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" data-action="close-modal" aria-label="關閉">×</button><p class="eyebrow green">DINING LOG</p><h2 id="modal-title">${record.id ? '編輯用餐紀錄' : '記錄已用餐'}</h2><p class="modal-sub">記下餐廳與用餐時間，Jia Sa 會依該餐廳的喜好等級套用冷卻天數。</p><form id="record-form"><input type="hidden" name="id" value="${esc(record.id || '')}"><input type="hidden" id="record-restaurant-id" name="restaurantId" value="${esc(selected?.id || record.restaurantId || '')}"><label class="record-restaurant-field">餐廳 <em>*</em><input id="record-restaurant-search" name="restaurantSearch" list="record-restaurant-options" autocomplete="off" required maxlength="80" value="${esc(restaurantName)}" placeholder="選擇已新增餐廳，或輸入餐廳名稱"><datalist id="record-restaurant-options">${choices.map(choice => `<option value="${esc(choice.name)}" label="${esc(choice.address || '我的餐廳／過往紀錄')}"></option>`).join('')}</datalist></label><small class="record-restaurant-address" id="record-restaurant-address">${selected ? `地址：${esc(selected.address || '尚未記錄地址')}` : '若餐廳尚未加入清單，完成紀錄後可選擇立即新增。'}</small><div class="record-map-search-field">${googleLink}<small>想不起餐廳名稱？可先開啟 Google 地圖查詢，確認店名後回到這裡填寫。</small></div><div class="field-row record-field-row"><label>用餐日期與時間 <em>*</em><input name="eatenAt" type="datetime-local" required value="${record.eatenAt ? toLocalInput(record.eatenAt) : toLocalInput(new Date())}"></label><label>用餐時段 <select name="mealTime">${MEAL_TIMES.map(item => `<option value="${item.value}" ${mealTime === item.value ? 'selected' : ''}>${item.label}</option>`).join('')}</select></label></div><label>實際花費（新臺幣）<input name="actualSpendTwd" type="number" min="0" max="1000000" step="1" value="${record.actualSpendTwd ?? ''}" placeholder="選填"></label><div class="modal-error" id="modal-error"></div><div class="modal-actions">${record.id ? `<button type="button" class="text-btn danger-text delete-action-btn" data-action="delete-record" data-id="${esc(record.id)}">刪除此紀錄</button>` : ''}<button type="button" class="outline-btn" data-action="close-modal">取消</button><button class="primary-btn compact" type="submit" ${state.saving ? 'disabled' : ''}>${state.saving ? '儲存中…' : '儲存紀錄'}</button></div></form></section></div>`;
+  return `<div class="modal-backdrop" data-action="close-modal"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" data-action="close-modal" aria-label="關閉">×</button><p class="eyebrow green">DINING LOG</p><h2 id="modal-title">${record.id ? '編輯用餐紀錄' : '記錄已用餐'}</h2><p class="modal-sub">記下餐廳與用餐時間，Jia Sa 會依該餐廳的喜好等級套用冷卻天數。</p><form id="record-form"><input type="hidden" name="id" value="${esc(record.id || '')}"><input type="hidden" id="record-restaurant-id" name="restaurantId" value="${esc(selected?.id || record.restaurantId || '')}"><label class="record-restaurant-field">餐廳 <em>*</em><input id="record-restaurant-search" name="restaurantSearch" list="record-restaurant-options" autocomplete="off" required maxlength="80" value="${esc(restaurantName)}" placeholder="選擇已新增餐廳，或輸入餐廳名稱"><datalist id="record-restaurant-options">${choices.map(choice => `<option value="${esc(choice.name)}" label="${esc(choice.address || '我的餐廳／過往紀錄')}"></option>`).join('')}</datalist></label><small class="record-restaurant-address" id="record-restaurant-address">${selected ? `地址：${esc(selected.address || '尚未記錄地址')}` : '若餐廳尚未加入清單，完成紀錄後可選擇立即新增。'}</small><div class="record-map-search-field">${googleLink}<small>想不起餐廳名稱？可先開啟 Google 地圖查詢，確認店名後回到這裡填寫。</small></div><div class="field-row record-field-row"><label>用餐日期與時間 <em>*</em><input name="eatenAt" type="datetime-local" required value="${record.eatenAt ? toLocalInput(record.eatenAt) : toLocalInput(new Date())}"></label><label>用餐時段 <select name="mealTime">${MEAL_TIMES.map(item => `<option value="${item.value}" ${mealTime === item.value ? 'selected' : ''}>${item.label}</option>`).join('')}</select></label></div><label>實際花費（新臺幣）<input name="actualSpendTwd" type="number" min="0" max="1000000" step="1" value="${record.actualSpendTwd ?? ''}" placeholder="選填"></label><div class="modal-error" id="modal-error"></div><div class="modal-actions">${record.id ? `<button type="button" class="text-btn danger-text delete-action-btn" data-action="delete-record" data-id="${esc(record.id)}">刪除此紀錄</button>` : ''}<button type="button" class="outline-btn" data-action="close-modal">取消</button><button class="primary-btn compact" type="button" data-action="save-record" ${state.saving ? 'disabled' : ''}>${state.saving ? '儲存中…' : '儲存紀錄'}</button></div></form></section></div>`;
 }
 
 function render(animatePage = false) {
@@ -584,7 +584,7 @@ async function saveRestaurantForm() {
     return;
   }
   state.saving = true;
-  const button = form.querySelector('button[type="submit"]');
+  const button = form.querySelector('[data-action="save-restaurant"]');
   if (button) { button.disabled = true; button.textContent = '儲存中…'; }
   try {
     await sync(() => dataService.saveRestaurant({
@@ -610,7 +610,7 @@ async function saveRestaurantForm() {
     state.saving = false;
     const currentError = document.querySelector('#modal-error');
     if (currentError) currentError.textContent = error.message || '餐廳儲存失敗。';
-    const currentButton = document.querySelector('#restaurant-form button[type="submit"]');
+    const currentButton = document.querySelector('#restaurant-form [data-action="save-restaurant"]');
     if (currentButton) { currentButton.disabled = false; currentButton.textContent = '儲存餐廳'; }
   }
 }
@@ -759,6 +759,10 @@ root.addEventListener('click', async event => {
       clearDrawState();
       render();
       toast('用餐紀錄已刪除。');
+    } else if (action === 'save-restaurant') {
+      await saveRestaurantForm();
+    } else if (action === 'save-record') {
+      await saveRecordForm();
     } else if (action === 'reset-cooldown-defaults') {
       restoreCooldownDefaults();
     } else if (action === 'save-settings') {
@@ -814,6 +818,15 @@ root.addEventListener('submit', event => {
   event.preventDefault();
   if (event.target.id === 'restaurant-form') saveRestaurantForm();
   if (event.target.id === 'record-form') saveRecordForm();
+});
+
+root.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' || event.isComposing) return;
+  const form = event.target.closest('#restaurant-form, #record-form');
+  if (!form || event.target.matches('textarea,button,select,input[type="checkbox"],input[type="radio"]')) return;
+  event.preventDefault();
+  if (form.id === 'restaurant-form') saveRestaurantForm();
+  if (form.id === 'record-form') saveRecordForm();
 });
 
 render();
