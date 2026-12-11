@@ -2,7 +2,7 @@
 
 **線上網站：** [https://puweichih.github.io/Final-Project/](https://puweichih.github.io/Final-Project/)
 
-以 HTML、CSS、JavaScript ES Modules 製作的響應式餐廳挑選 Web App。登入使用 Firebase Authentication Google provider；店家、用餐紀錄與地點資料目前仍採本機展示資料。
+以 HTML、CSS、JavaScript ES Modules 製作的響應式餐廳挑選 Web App。登入使用 Firebase Authentication Google provider；個人店家、用餐紀錄與偏好儲存在 Cloud Firestore，餐廳搜尋資料目前仍採模擬資料。
 
 ## 本機執行
 
@@ -23,7 +23,7 @@ npx serve .
 - 平等機率抽選、候選清單、同一輪避免重複結果、Google 地圖連結。
 - 個人店家新增、編輯、刪除；用餐紀錄新增、編輯、刪除與近期 7 個臺北日曆日排除。
 - 偏好設定與服務失敗模擬開關。
-- 個人資料以 Firebase UID 分開保存在目前瀏覽器的 localStorage；目前不會跨裝置同步。清除瀏覽器網站資料可重置本機展示資料。
+- 個人店家、用餐紀錄與偏好以 Firebase UID 分開保存在 Cloud Firestore，登入後可跨裝置同步。首次使用時會把目前瀏覽器中該帳號的既有資料遷移到 Firestore。模擬服務開關仍保存在目前瀏覽器。
 
 ## Firebase 設定
 
@@ -31,13 +31,13 @@ npx serve .
 - Web App：`Jia Sa Web`
 - 已啟用 Authentication 的 Google 登入提供者。
 - 已將 `puweichih.github.io` 與 `localhost` 加入授權網域。
-- Web SDK 設定位於 `src/firebase.js`；此處的 Firebase Web API key 是前端公開設定，不是伺服器密鑰。
+- Web SDK 設定位於 `src/firebase.js`；Cloud Firestore Standard 版資料庫位於 `asia-east1`（台灣），安全規則位於 `firestore.rules`。此處的 Firebase Web API key 是前端公開設定，不是伺服器密鑰。
 
 ## 專案結構
 
 - `index.html`：應用入口。
 - `src/app.js`：畫面呈現、表單驗證及操作流程。
-- `src/services.js`：Firebase Authentication、localStorage 資料存取與模擬地點服務。
+- `src/services.js`：Firebase Authentication、Cloud Firestore 資料存取與模擬地點服務。
 - `src/firebase.js`：Firebase Web SDK 初始化。
 - `src/data.js`：模擬餐廳及手動搜尋地點資料。
 - `src/styles.css`：介面樣式與 RWD。
@@ -45,4 +45,4 @@ npx serve .
 
 ## 部署到 GitHub Pages
 
-將專案推送到 GitHub repository，於 repository Settings → Pages 選擇 GitHub Actions。推送至 `main` 後 workflow 會發布靜態檔案。正式資料同步仍需另行串接 Firestore 並設定安全規則；目前 Firebase 僅負責使用者登入。
+將專案推送到 GitHub repository，於 repository Settings → Pages 選擇 GitHub Actions。推送至 `main` 後 workflow 會發布靜態檔案。GitHub Pages 只負責發布前端；Firestore 安全規則可用 Firebase CLI 部署：`firebase deploy --only firestore:rules`。

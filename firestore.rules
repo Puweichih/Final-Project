@@ -1,0 +1,209 @@
+rules_version = '2';
+
+// Assumed data model:
+// users/{uid}: uid, preferences, migrationComplete, createdAt, updatedAt.
+// users/{uid}/restaurants/{restaurantId}: uid, id, name, source, optional
+// address/placeId/coordinates/rating/price/open state, createdAt, updatedAt.
+// users/{uid}/records/{recordId}: uid, id, restaurantId, placeId,
+// restaurantSnapshot, eatenAt (ISO string), actualSpendTwd, createdAt, updatedAt.
+// All documents are private to the matching authenticated Firebase UID.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) || request.resource.data.uid == request.auth.uid;
+    }
+    function uidNotModified() {
+      return !('uid' in request.resource.data) || request.resource.data.uid == resource.data.uid;
+    }
+    function userDocumentExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+    function migrationStatusUnchangedOrComplete() {
+      return !('migrationComplete' in resource.data) ||
+        request.resource.data.migrationComplete == resource.data.migrationComplete ||
+        (resource.data.migrationComplete == false && request.resource.data.migrationComplete == true);
+    }
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+    function isNumeric(value) {
+      return value is int || value is float;
+    }
+    function isStringWithin(data, field, minLength, maxLength) {
+      return data[field] is string && data[field].size() >= minLength && data[field].size() <= maxLength;
+    }
+    function isOptionalStringWithin(data, field, maxLength) {
+      return !(field in data) || data[field] == null ||
+        (data[field] is string && data[field].size() <= maxLength);
+    }
+    function isOptionalNumberWithin(data, field, minValue, maxValue) {
+      return !(field in data) || data[field] == null ||
+        (isNumeric(data[field]) && data[field] >= minValue && data[field] <= maxValue);
+    }
+    function isOptionalIntegerWithin(data, field, minValue, maxValue) {
+      return !(field in data) || data[field] == null ||
+        (data[field] is int && data[field] >= minValue && data[field] <= maxValue);
+    }
+    function isOptionalBoolean(data, field) {
+      return !(field in data) || data[field] == null || data[field] is bool;
+    }
+    function isValidOrigin(origin) {
+      return origin is map &&
+        hasRequiredFields(origin, ['lat', 'lng', 'label']) &&
+        hasOnlyAllowedFields(origin, ['lat', 'lng', 'label']) &&
+        isNumeric(origin.lat) && origin.lat >= -90 && origin.lat <= 90 &&
+        isNumeric(origin.lng) && origin.lng >= -180 && origin.lng <= 180 &&
+        origin.label is string && origin.label.size() > 0 && origin.label.size() <= 120;
+    }
+    function isValidPreferences(preferences) {
+      return preferences is map &&
+        hasRequiredFields(preferences, ['radiusKm', 'budgetMaxTwd', 'minRating', 'openNowOnly']) &&
+        hasOnlyAllowedFields(preferences, ['radiusKm', 'budgetMaxTwd', 'minRating', 'openNowOnly', 'savedManualOrigin']) &&
+        isNumeric(preferences.radiusKm) && preferences.radiusKm >= 0.1 && preferences.radiusKm <= 50 &&
+        (preferences.budgetMaxTwd == null ||
+          (preferences.budgetMaxTwd is int && preferences.budgetMaxTwd >= 0 && preferences.budgetMaxTwd <= 1000000)) &&
+        (preferences.minRating == null ||
+          (isNumeric(preferences.minRating) && preferences.minRating >= 0 && preferences.minRating <= 5)) &&
+        preferences.openNowOnly is bool &&
+        (!('savedManualOrigin' in preferences) || preferences.savedManualOrigin == null ||
+          isValidOrigin(preferences.savedManualOrigin));
+    }
+    function isValidUser(data, userId) {
+      return data is map &&
+        hasRequiredFields(data, ['uid', 'preferences', 'createdAt', 'updatedAt']) &&
+        hasOnlyAllowedFields(data, ['uid', 'preferences', 'migrationComplete', 'createdAt', 'updatedAt']) &&
+        data.uid == userId &&
+        isValidPreferences(data.preferences) &&
+        (!('migrationComplete' in data) || data.migrationComplete is bool) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+    function isValidRestaurantLocation(data) {
+      return (('address' in data) && data.address is string && data.address.size() > 0) ||
+        (('latitude' in data) && ('longitude' in data) &&
+          isNumeric(data.latitude) && isNumeric(data.longitude));
+    }
+    function isValidRestaurant(data, userId, restaurantId) {
+      return data is map &&
+        hasRequiredFields(data, ['uid', 'id', 'name', 'source', 'createdAt', 'updatedAt']) &&
+        hasOnlyAllowedFields(data, [
+          'uid', 'id', 'name', 'source', 'placeId', 'address', 'latitude', 'longitude',
+          'estimatedSpendTwd', 'rating', 'openNow', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid == userId &&
+        data.id == restaurantId &&
+        isStringWithin(data, 'id', 1, 150) &&
+        isStringWithin(data, 'name', 1, 80) &&
+        data.source in ['manual', 'google'] &&
+        isOptionalStringWithin(data, 'placeId', 200) &&
+        isOptionalStringWithin(data, 'address', 300) &&
+        isOptionalNumberWithin(data, 'latitude', -90, 90) &&
+        isOptionalNumberWithin(data, 'longitude', -180, 180) &&
+        isOptionalIntegerWithin(data, 'estimatedSpendTwd', 0, 1000000) &&
+        isOptionalNumberWithin(data, 'rating', 0, 5) &&
+        isOptionalBoolean(data, 'openNow') &&
+        isValidRestaurantLocation(data) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+    function isValidRestaurantSnapshot(snapshot) {
+      return snapshot is map &&
+        hasRequiredFields(snapshot, ['name', 'address']) &&
+        hasOnlyAllowedFields(snapshot, ['name', 'address']) &&
+        snapshot.name is string && snapshot.name.size() > 0 && snapshot.name.size() <= 80 &&
+        snapshot.address is string && snapshot.address.size() <= 300;
+    }
+    function isValidRecord(data, userId, recordId) {
+      return data is map &&
+        hasRequiredFields(data, [
+          'uid', 'id', 'restaurantId', 'placeId', 'restaurantSnapshot',
+          'eatenAt', 'actualSpendTwd', 'createdAt', 'updatedAt'
+        ]) &&
+        hasOnlyAllowedFields(data, [
+          'uid', 'id', 'restaurantId', 'placeId', 'restaurantSnapshot',
+          'eatenAt', 'actualSpendTwd', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid == userId &&
+        data.id == recordId &&
+        isStringWithin(data, 'id', 1, 150) &&
+        isStringWithin(data, 'restaurantId', 1, 200) &&
+        (data.placeId == null || (data.placeId is string && data.placeId.size() <= 200)) &&
+        isValidRestaurantSnapshot(data.restaurantSnapshot) &&
+        data.eatenAt is string && data.eatenAt.size() >= 20 && data.eatenAt.size() <= 40 &&
+        data.eatenAt.matches('^\\d{4}-\\d{2}-\\d{2}T.*Z$') &&
+        (data.actualSpendTwd == null ||
+          (data.actualSpendTwd is int && data.actualSpendTwd >= 0 && data.actualSpendTwd <= 1000000)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) &&
+        (!exists(/databases/$(database)/documents/users/$(userId)) || isDocOwner());
+      allow list: if false;
+      allow create: if isOwner(userId) &&
+        uidUnchanged() &&
+        isValidUser(request.resource.data, userId) &&
+        request.resource.data.createdAt == request.time;
+      allow update: if isOwner(userId) &&
+        isDocOwner() &&
+        uidNotModified() &&
+        migrationStatusUnchangedOrComplete() &&
+        isValidUser(request.resource.data, userId) &&
+        request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if false;
+
+      match /restaurants/{restaurantId} {
+        allow get, list: if isOwner(userId) && userDocumentExists(userId) && isDocOwner();
+        allow create: if isOwner(userId) &&
+          userDocumentExists(userId) &&
+          uidUnchanged() &&
+          isValidRestaurant(request.resource.data, userId, restaurantId) &&
+          request.resource.data.createdAt == request.time;
+        allow update: if isOwner(userId) &&
+          userDocumentExists(userId) &&
+          isDocOwner() &&
+          uidNotModified() &&
+          isValidRestaurant(request.resource.data, userId, restaurantId) &&
+          request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner(userId) && userDocumentExists(userId) && isDocOwner();
+      }
+
+      match /records/{recordId} {
+        allow get, list: if isOwner(userId) && userDocumentExists(userId) && isDocOwner();
+        allow create: if isOwner(userId) &&
+          userDocumentExists(userId) &&
+          uidUnchanged() &&
+          isValidRecord(request.resource.data, userId, recordId) &&
+          request.resource.data.createdAt == request.time;
+        allow update: if isOwner(userId) &&
+          userDocumentExists(userId) &&
+          isDocOwner() &&
+          uidNotModified() &&
+          isValidRecord(request.resource.data, userId, recordId) &&
+          request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner(userId) && userDocumentExists(userId) && isDocOwner();
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
