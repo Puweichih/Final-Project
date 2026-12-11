@@ -135,7 +135,7 @@ function resultView() {
     return `<div class="result-top"><span class="result-tag"><i></i>為你抽出</span><button class="icon-btn" data-action="candidate-list" aria-label="查看候選清單">☷</button></div><div class="winner-art"><span class="confetti c1">✳</span><span class="confetti c2">✦</span><span class="winner-emoji">${foodEmoji(restaurant.name)}</span></div><p class="winner-kicker">${mealTimeLabel(state.activeMealTime)} · TODAY'S PICK</p><h3 class="winner-name">${esc(restaurant.name)}</h3><p class="winner-address">${esc(restaurant.address || '尚未填寫地址')}</p><div class="winner-meta">${favoriteBadge(restaurant)}${priceBadge(restaurant)}</div><div class="winner-meal-times">適用時段：${mealTimeBadges(restaurant.mealTimes)}</div><div class="result-actions">${mapAction}<button class="ghost-btn" data-action="record" data-id="${esc(restaurant.id)}">＋ 記錄用餐</button></div><button class="reroll-btn" data-action="reroll">⟳　再抽一次 <small>${state.shownIds.length}/${state.candidates.length} 已看</small></button>`;
   }
   if (state.notice) {
-    return `<div class="result-empty"><span class="empty-icon">✳</span><span class="eyebrow">ROUND COMPLETE</span><h3>${esc(state.notice)}</h3><p>本輪候選餐廳已全部抽過。要調整用餐時段或預算，再抽一次嗎？</p><button class="primary-btn compact" data-action="adjust-conditions">調整條件</button><button class="text-btn" data-action="restart">使用目前條件重新開始一輪 →</button></div>`;
+    return `<div class="result-empty"><span class="empty-icon">✳</span><span class="eyebrow">ROUND COMPLETE</span><h3>${esc(state.notice)}</h3><p>本輪候選餐廳已全部抽過。你可以調整條件，或重設本輪後重新抽選。</p><button class="primary-btn compact" data-action="adjust-conditions">調整條件</button><button class="text-btn" data-action="restart">重設本輪，回到尚未抽選狀態 →</button></div>`;
   }
   if (state.hasSearched) {
     return `<div class="result-empty"><span class="empty-icon">⌕</span><span class="eyebrow">NO MATCHES</span><h3>目前沒有符合條件的餐廳</h3><p>可能是尚未新增餐廳、時段不符、超出預算，或最近抽選／用餐後仍在冷卻期間。</p><button class="text-btn" data-page="restaurants">新增或調整餐廳 →</button></div>`;
@@ -673,9 +673,8 @@ root.addEventListener('click', async event => {
     } else if (action === 'reroll') {
       await draw(true);
     } else if (action === 'restart') {
-      state.notice = '';
-      state.hasSearched = false;
-      await draw(false);
+      clearDrawState();
+      render();
     } else if (action === 'adjust-conditions') {
       state.page = 'home';
       clearDrawState();
