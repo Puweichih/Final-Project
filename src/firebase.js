@@ -2,7 +2,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.6.0/firebas
 import { getAuth } from 'https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js';
 
 const firebaseConfig = {
-  apiKey: 'AIzaSyC3UliEx8lgvfF5w4UZFmt3JjIcC_3AGD0',
+  apiKey: 'AIzaSyCVGe5UqcB9WVguFwAi3idy4hj3FnyHqYU',
   authDomain: 'jiasa-restaurant-picker-2026.firebaseapp.com',
   projectId: 'jiasa-restaurant-picker-2026',
   storageBucket: 'jiasa-restaurant-picker-2026.firebasestorage.app',
