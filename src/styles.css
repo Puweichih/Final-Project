@@ -106,4 +106,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .record-map-search-control input{flex:1;min-width:0;height:40px;border:1px solid #e3e8ea;border-radius:7px;padding:0 10px;background:#fff;color:#435148;font-size:11px}
 .record-map-search-control .outline-btn{height:40px;white-space:nowrap}
 .record-map-search-field>small{display:block;margin-top:6px;color:#929d94;font-size:10px;line-height:1.6}
+.radius-options{flex-wrap:wrap}
+.custom-radius{flex-wrap:wrap}
+.custom-radius input{width:76px}
+.custom-radius .radius-chip{height:29px}
+.record-name-hint{display:block;margin:-7px 0 12px;color:#8a988e;font-size:10px;line-height:1.6}
 @media(max-width:460px){.record-map-search-control{align-items:stretch;flex-direction:column}.record-map-search-control .outline-btn{width:100%}.quick-stats{gap:8px}.quick-stats .stats-metric{gap:5px}.quick-stats .stats-metric b,.quick-stats .stats-metric small{font-size:12px}}

@@ -2,7 +2,7 @@
 
 **線上網站：** [https://puweichih.github.io/Final-Project/](https://puweichih.github.io/Final-Project/)
 
-以 HTML、CSS、JavaScript ES Modules 製作的響應式餐廳挑選 Web App。登入使用 Firebase Authentication Google provider；個人店家、用餐紀錄與偏好儲存在 Cloud Firestore。
+以 HTML、CSS、JavaScript ES Modules 製作的響應式餐廳挑選 Web App。登入使用 Firebase Authentication Google provider；個人餐廳、用餐紀錄與偏好儲存在 Cloud Firestore。
 
 ## 本機執行
 
@@ -19,12 +19,12 @@ npx serve .
 - Firebase Google 登入與登出；未登入時只顯示登入畫面。
 - 指定模擬地點或請求瀏覽器定位權限；定位失敗可改用手動地點搜尋。
 - 半徑快捷值與自訂距離、TWD 預算、最低星級、營業狀態篩選。
-- 依直線距離篩選有座標的個人店家；Google Places 尚未啟用，因此不會以示範店家冒充附近真實店家。
+- 依直線距離篩選有座標的個人餐廳；Google Places 尚未啟用，因此不會以示範餐廳冒充附近真實餐廳。
 - 平等機率抽選、候選清單、同一輪避免重複結果、Google 地圖連結。
-- 個人店家新增、編輯、刪除；用餐紀錄新增、編輯、刪除與近期 7 個臺北日曆日排除。
-- 用餐紀錄可搜尋已新增店家與過往紀錄；Google Maps 搜尋會開啟地圖，確認地址後可手動新增店家。
+- 個人餐廳新增、編輯、刪除；用餐紀錄新增、編輯、刪除；同一週內已記錄的餐廳會暫時退出抽選池（以臺北時區週日開始計算）。
+- 用餐紀錄可選擇已新增餐廳或過往紀錄，也可自由輸入其他餐廳名稱；建議照 Google 地圖名稱輸入，讓本週抽選排除能比對成功。Google Maps 搜尋會開啟地圖，確認地址後可手動新增餐廳。
 - 偏好設定。
-- 個人店家、用餐紀錄與偏好以 Firebase UID 分開保存在 Cloud Firestore，登入後可跨裝置同步。首次使用時會把目前瀏覽器中該帳號的既有資料遷移到 Firestore。
+- 個人餐廳、用餐紀錄與偏好以 Firebase UID 分開保存在 Cloud Firestore，登入後可跨裝置同步。首次使用時會把目前瀏覽器中該帳號的既有資料遷移到 Firestore。
 
 ## Firebase 設定
 
