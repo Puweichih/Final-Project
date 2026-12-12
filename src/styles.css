@@ -176,3 +176,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .cooldown-setting input[type=number]::-webkit-inner-spin-button,.cooldown-setting input[type=number]::-webkit-outer-spin-button{width:22px;height:38px;opacity:1;cursor:pointer}
 @media(max-width:760px){.google-lookup-btn{width:100%;min-width:0}.cooldown-setting input[type=number]{width:100px!important;height:44px!important}.cooldown-setting input[type=number]::-webkit-inner-spin-button,.cooldown-setting input[type=number]::-webkit-outer-spin-button{height:40px}}
 .draw-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.draw-actions .draw-btn{width:100%;margin-top:0;min-width:0;padding:0 13px;font-size:11px}.draw-btn:disabled,.draw-btn:disabled:hover{background:#aab6bc;color:#eef1f2;cursor:not-allowed;opacity:1;transform:none;box-shadow:none}.round-complete{display:flex;flex-direction:column;align-items:center;gap:8px;margin:11px auto 0;text-align:center}.round-complete p{font-size:10px;line-height:1.6;color:#89948b;margin:0}.round-complete .outline-btn{min-height:34px;height:34px}.setting-actions{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}.setting-actions .primary-btn{margin-top:0}
+
+
+/* Keep login copy clear of decorative artwork. */
+.login-art{isolation:isolate}
+.art-top,.art-copy{position:relative;z-index:2}
+.food-orbit{width:320px;height:320px;right:-18px;bottom:-108px;z-index:0}
+@media(max-height:720px) and (min-width:761px){.food-orbit{width:260px;height:260px;right:-16px;bottom:-86px}.orbit-label{display:none}}
+@media(max-width:760px){.food-orbit{right:-30px;bottom:-82px}.orbit-label{display:none}}
